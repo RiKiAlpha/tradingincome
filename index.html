@@ -1601,7 +1601,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.54';
+var RIKI_APP_VERSION='V2.0.55';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -3540,9 +3540,43 @@ t.appendChild(tb);el.appendChild(t);
 if(selectedMonth){var host=ge('legacy-month-detail-inline');if(host)rikiV5LoadLegacyMonthDetail_(selectedMonth,host);}
 }
 }
+/* Travel Mode V2.0.55: visual reference only, never PM authorization. */
+var RIKI_TRAVEL_PREF='riki_v2055_travel_pref',RIKI_TRAVEL_SNAP='riki_v2055_verified_risk';
+function rikiTravelOn_(){try{var p=JSON.parse(localStorage.getItem(RIKI_TRAVEL_PREF)||'null');return !!(p&&p.on&&p.until>Date.now());}catch(e){return false;}}
+function rikiTravelSet_(days){try{if(!days)localStorage.removeItem(RIKI_TRAVEL_PREF);else localStorage.setItem(RIKI_TRAVEL_PREF,JSON.stringify({on:true,until:Date.now()+days*86400000}));return true;}catch(e){return false;}}
+function rikiTravelRemember_(r){
+  if(!r||!r.localModel||!r.accounts||!r.accounts.length||r.error||
+  !r.betaRuntime||r.betaRuntime.authoritative!==true||
+  (r.publishCheck&&r.publishCheck.success===false)||
+  (window.rikiPmBetaIntegrity_&&!window.rikiPmBetaIntegrity_(r).ok))return;
+  var ms=Number(r.capturedMs||0);if(!(ms>0)||ms>Date.now()+60000)return;
+  try{var prev=JSON.parse(localStorage.getItem(RIKI_TRAVEL_SNAP)||'null');if(!prev||prev.ms<ms)localStorage.setItem(RIKI_TRAVEL_SNAP,JSON.stringify({ms:ms,risk:r}));}catch(e){}
+}
+function rikiTravelReferenceHtml_(){
+  if(!rikiTravelOn_())return'';
+  var ref=null,age=0;
+  try{var x=JSON.parse(localStorage.getItem(RIKI_TRAVEL_SNAP)||'null');age=Date.now()-Number(x&&x.ms||0);
+  if(x&&age>=0&&age<=5*86400000&&x.risk&&x.risk.betaRuntime&&x.risk.betaRuntime.authoritative===true)ref=x.risk;}catch(e){}
+  if(!ref)return'<div style="margin:12px 16px;padding:13px;border:1px solid #b98b3a;border-radius:12px"><strong>Travel Mode · no recent verified reference</strong><div class="ssub">Current PM model is blocked. Use Schwab/TOS directly.</div></div>';
+  function cash(n){return n!=null&&isFinite(Number(n))?'$'+Math.round(Number(n)).toLocaleString('en-US'):'Unavailable';}
+  var html='<div role="note" style="margin:12px 16px;padding:14px;border:2px solid #b98b3a;border-radius:12px"><strong style="color:#efbf6a">HISTORICAL PM REFERENCE — NOT CURRENT RISK</strong><div class="ssub">'+escHtml(String(ref.capturedAtEt||'unknown'))+' ET · '+Math.round(age/3600000)+' hours old. Positions and prices may differ. Do not use to authorize new trades or estimate present headroom.</div>';
+  (ref.accounts||[]).forEach(function(a){var z=a.stress||{};html+='<div class="ssub" style="padding-top:8px"><strong>'+escHtml(String(a.account||''))+'</strong> · historical SPX −20% '+cash(z.dn20&&z.dn20.loss)+' · historical SPX +20% '+cash(z.up20&&z.up20.loss)+'</div>';});
+  return html+'</div>';
+}
+function rikiTravelLiveHtml_(r){
+  if(!rikiTravelOn_())return'';
+  var notes=((r.betaRuntime||{}).issues||[]).map(function(x){return escHtml(String(x.ticker||''))+' · '+escHtml(String(x.reason||''))+(x.age!=null?' ('+Number(x.age)+' trading days)':'');}).join(' | ');
+  return '<div style="margin:12px 16px;padding:12px;border:1px solid #b98b3a;border-radius:12px"><strong style="color:#efbf6a">Travel Mode ON · live verified backend risk</strong><div class="ssub">'+(notes||'No beta warnings')+'. Current risk rules unchanged.</div></div>';
+}
+function rikiTravelControls_(d){
+  var c=document.createElement('div'),on=rikiTravelOn_();c.className='scard';
+  c.innerHTML='<div class="srow"><div><div class="slbl">Travel Mode · PM monitoring</div><div class="ssub">On backend beta errors, show a dated last-verified risk reference, never current headroom. Does not bypass GAS validation.</div><div class="ssub">'+(on?'ON · automatic expiry · current browser only':'OFF')+'</div></div><button class="abtn" id="riki-travel-toggle">'+(on?'Disable':'Enable')+'</button></div><div class="srow"><label class="ssub">Auto-off after</label><select id="riki-travel-days" style="background:var(--bg3);color:var(--text);padding:8px;border-radius:8px"><option value="1">1 day</option><option value="3">3 days</option><option value="5" selected>5 days</option></select></div>';
+  c.querySelector('#riki-travel-toggle').onclick=function(){var days=on?0:Number(c.querySelector('#riki-travel-days').value||5);if(!rikiTravelSet_(days)){toast('Cannot save Travel Mode',3000);return;}if(days&&window.DATA)rikiTravelRemember_(DATA.pmRisk);renderSettings(window.DATA||d||{});toast(days?'Travel Mode ON':'Travel Mode OFF',3000);};
+  return c;
+}
 function renderSettings(d){
 d=d||{};var pill=ge('tpill'),state=d.tokenState||'unknown',expMs=d.tokenRefreshExpiry||d.tokenExpiry||d.tokenAccessExpiry||0,daysLeft=expMs?Math.max(0,Math.ceil((expMs-Date.now())/86400000)):null,map={fresh:{lbl:'Connected',cls:'pg'},expiring:{lbl:'Renew soon',cls:'py'},expired:{lbl:'Reconnect',cls:'pr'},unknown:{lbl:'Checking',cls:'pb'}},info=map[state]||{lbl:'Checking',cls:'pb'};if(pill){pill.className='pill auth-state-pill '+info.cls;pill.textContent=info.lbl;}var td=ge('tdays');if(td)td.textContent=daysLeft===null?'Status unavailable':(daysLeft===0?'Renew now':'Renews in '+daysLeft+' day'+(daysLeft===1?'':'s'));
-var nc=ge('nc-section');nc.innerHTML='';var modeCard=document.createElement('div');modeCard.className='scard';modeCard.innerHTML='<div class="srow"><div><div class="slbl">Workspace view</div><div class="ssub">Switch the screen without changing accounting ownership. Engine handoff happens only through the controls below.</div></div><div class="mode-switch"><button class="mode-pill legacy '+(!isChurnerMode()?'on':'')+'" onclick="setAppMode(\'legacy\')">Legacy</button><button class="mode-pill churner '+(isChurnerMode()?'on':'')+'" onclick="setAppMode(\'churner\')">Churner</button></div></div>';nc.appendChild(modeCard);
+var nc=ge('nc-section');nc.innerHTML='';nc.appendChild(rikiTravelControls_(d));var modeCard=document.createElement('div');modeCard.className='scard';modeCard.innerHTML='<div class="srow"><div><div class="slbl">Workspace view</div><div class="ssub">Switch the screen without changing accounting ownership. Engine handoff happens only through the controls below.</div></div><div class="mode-switch"><button class="mode-pill legacy '+(!isChurnerMode()?'on':'')+'" onclick="setAppMode(\'legacy\')">Legacy</button><button class="mode-pill churner '+(isChurnerMode()?'on':'')+'" onclick="setAppMode(\'churner\')">Churner</button></div></div>';nc.appendChild(modeCard);
 var engine=isChurnerMode()?'churner':'legacy',other=engine==='churner'?'legacy':'churner',ctl=engine==='churner'?(d.churnerEngineControl||{mode:'PAUSED'}):(d.legacyEngineControl||{mode:'ACTIVE'}),otherCtl=other==='churner'?(d.churnerEngineControl||{mode:'PAUSED'}):(d.legacyEngineControl||{mode:'ACTIVE'}),owned=engine==='churner'?((d.engineOwnership&&d.engineOwnership.churner)||{}):((d.engineOwnership&&d.engineOwnership.legacy)||{}),mode=String(ctl.mode||'PAUSED'),status=document.createElement('div'),modeClass=mode.toLowerCase(),engineLabel=engine==='churner'?'Churner':'Legacy',otherLabel=other==='churner'?'Churner':'Legacy';status.className='engine-status-card';
 var sub=mode==='ACTIVE'?'Only this engine accepts new STOs. The other engine may continue DRAINING its pre-handoff contracts.':mode==='DRAINING'?'No new STOs. Exact pre-handoff BTC and actual-expiry credit continue until zero.':'No new STO accounting for this engine. History remains visible.';
 status.innerHTML='<div class="engine-status-head"><div><div class="engine-status-name" style="color:'+(engine==='churner'?'var(--churner2)':'var(--text)')+'">'+engineLabel+' Engine</div><div class="engine-status-sub">'+sub+'</div></div><span class="engine-mode-badge '+modeClass+'">'+mode+'</span></div><div class="engine-health-grid"><div class="engine-health-cell"><div class="engine-health-label">Owned open contracts</div><div class="engine-health-value">'+Number(owned.openContracts||ctl.openContracts||0)+'</div></div><div class="engine-health-cell"><div class="engine-health-label">Owned exact symbols</div><div class="engine-health-value">'+Number(owned.openSymbols||ctl.openSymbols||0)+'</div></div></div><div class="engine-actions">'+(mode==='ACTIVE'?'<button class="abtn red" onclick="pauseAccountingEngine(\''+engine+'\',this)">Pause '+engineLabel+'</button>':'<button class="abtn" onclick="switchAccountingEngine(\''+engine+'\',this)">'+(otherCtl.mode==='ACTIVE'?'Switch to ':'Start ')+engineLabel+'</button>')+'</div>';nc.appendChild(status);
@@ -3707,6 +3741,7 @@ function rikiRenderFreshData_(d, flash){
 if(!d) return;
 if(d.tokenExpired){ showTokenExpired(); return; }
 d = rikiPrepareIncomingData_(d);
+rikiTravelRemember_(d.pmRisk);
 renderAll(d);
 saveCache(d);
 setTimeout(rikiSyncLocalBannerDismissals_,0);
@@ -4727,6 +4762,7 @@ function rikiBetaAdoptAuthoritativeRisk_(j){
   }
   if(j.betaStatus&&j.betaStatus.success!==false&&Array.isArray(j.betaStatus.entries))rikiBetaSaveCache_(j.betaStatus);
   DATA.pmRisk=j.pmRisk;
+  rikiTravelRemember_(DATA.pmRisk);
   DATA.accountBuyingPower=j.accountBuyingPower||DATA.accountBuyingPower;
   if(typeof RIKI_PM_SETTINGS_LOCAL!=='undefined')RIKI_PM_SETTINGS_LOCAL=(j.pmRisk||{}).settings||RIKI_PM_SETTINGS_LOCAL;
   if(typeof rikiScreenStorePmSnapshot_==='function')rikiScreenStorePmSnapshot_(DATA.pmRisk,DATA.accountBuyingPower);
@@ -5269,6 +5305,7 @@ window.rikiPmRenderPanel_=function(host,d){
   box.innerHTML='<div class="bp-head r4-risk-heading"><div><div class="scr-title">Portfolio Risk Lab</div><div class="scr-sub">'+escHtml(risk.capturedAtEt?'Snapshot '+risk.capturedAtEt+' ET':'No risk snapshot yet')+'</div></div><button class="abtn" id="r4-refresh">Refresh risk</button></div>';
   if(!r4Ready(d)){
     box.insertAdjacentHTML('beforeend',rikiPmBrokerOnlyFallbackHtml_(d));
+    box.insertAdjacentHTML('beforeend',rikiTravelReferenceHtml_());
     rikiPmBlockedTosRecovery_(box);
     host.appendChild(box);
     var b0=box.querySelector('#r4-refresh');
@@ -5289,6 +5326,7 @@ window.rikiPmRenderPanel_=function(host,d){
     blockedRefresh.onclick=function(){var p=rikiBetaRefreshRiskAuthoritative_({reason:'MANUAL_RISK_REFRESH'});rikiBetaSyncRiskRefreshUi_();p.then(function(){toast('Risk refreshed · beta validity rechecked',3000);}).catch(function(e){toast(errMsg(e),7000);});};
     rikiBetaSyncRiskRefreshUi_();return;
   }
+  if(rikiTravelOn_())box.insertAdjacentHTML('beforeend',rikiTravelLiveHtml_(risk));
   var wingDiag=r4WingIvDiagHtml_(risk);if(wingDiag)box.insertAdjacentHTML('beforeend',wingDiag);
   var accountGrid=document.createElement('div');accountGrid.className='r4-accounts-grid';(risk.accounts||[]).forEach(function(a){accountGrid.insertAdjacentHTML('beforeend',r4AccountHtml(risk,a));});box.appendChild(accountGrid);
   var anyPm=(risk.accounts||[]).some(function(a){return a&&a.isPortfolioMargin===true;});if(anyPm){var gn=document.createElement('div');gn.className='r4-guard-note';gn.innerHTML='Card fill = percentage of Schwab threshold used. Color only: green &lt; '+(r4Warn(risk)*100).toFixed(0)+'% · amber '+(r4Warn(risk)*100).toFixed(0)+'–&lt;'+r4GuardPct(risk).toFixed(0)+'% · red ≥ '+r4GuardPct(risk).toFixed(0)+'%. Marker = RiKi threshold. PNR/EPR remains ticker-specific.';box.appendChild(gn);}
@@ -5540,6 +5578,12 @@ function rikiScreenRiskRows_(){return (((rikiScreenCurrentPmRisk_()||{}).rows)||
 function rikiScreenRiskMap_(){var map={};rikiScreenRiskRows_().forEach(function(r){var t=String(r.ticker||'').toUpperCase();if(!map[t])map[t]=r;});return map;}
 function rikiScreenPmContext_(){
   var latest=((window.DATA||{}).pmRisk)||null;
+  // An aged but provenance-verified IBIT override may support read-only
+  // provisional Risk Lab viewing. Never use it to approve a new STO.
+  var liveBetaIssues=(((latest||{}).betaRuntime||{}).issues||[]);
+  if(liveBetaIssues.some(function(x){
+    return String(x&&x.ticker||'').toUpperCase()==='IBIT'&&Number(x.age)>10;
+  }))return{ready:false,reason:'PM sizing disabled: IBIT beta override is more than 10 trading days old. Risk Lab figures may be provisional.'};
   if(latest&&window.rikiPmBetaIntegrity_&&!window.rikiPmBetaIntegrity_(latest).ok)return{ready:false,reason:'PM RISK BLOCKED · invalid beta in current authoritative snapshot. Verify Schwab/TOS; fix source and refresh Risk.'};
   var risk=rikiScreenCurrentPmRisk_();
   if(risk&&window.rikiPmBetaIntegrity_&&!window.rikiPmBetaIntegrity_(risk).ok)return{ready:false,reason:'PM RISK BLOCKED · invalid beta in risk snapshot'};

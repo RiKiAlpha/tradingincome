@@ -1602,7 +1602,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.56';
+var RIKI_APP_VERSION='V2.0.57';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -3575,28 +3575,27 @@ function rikiTravelControls_(d){
   c.querySelector('#riki-travel-toggle').onclick=function(){var days=on?0:Number(c.querySelector('#riki-travel-days').value||5);if(!rikiTravelSet_(days)){toast('Cannot save Travel Mode',3000);return;}if(days&&window.DATA)rikiTravelRemember_(DATA.pmRisk);renderSettings(window.DATA||d||{});toast(days?'Travel Mode ON':'Travel Mode OFF',3000);};
   return c;
 }
-// V2.0.56 — covered-call order registration, Legacy only.
-// No trading or risk settings changed. The access key stays in the page.
+// V2.0.57 — order-number-only covered-call registration, Legacy only.
+// No trading or risk settings changed. Registry history remains backend protected.
 function rikiCcOrderPanelV1_(d){
   var host=ge('cc-order-section');if(!host)return;
   host.hidden=isChurnerMode();if(host.hidden||host.querySelector('#cc-order-card'))return;
   var c=document.createElement('div');c.className='scard';c.id='cc-order-card';
   c.innerHTML='<div class="srow"><div><div class="slbl">Covered Calls</div><div class="ssub">Register filled Schwab orders · excluded from income, not risk.</div></div></div>'+
     '<div class="strategy-editor"><div class="ssub">Register after fills, on the same trading day before the persistent checkpoint (normally 4:35 PM ET). Late entries may require reviewed correction. Use separate orders for weekly and covered contracts.</div>'+
-    '<div class="strategy-grid" style="margin-top:10px"><select class="strategy-field" id="cc-order-account" aria-label="Account"><option value="Account 1">Account 1</option><option value="Account 2">Account 2</option></select><input class="strategy-field" id="cc-order-number" inputmode="numeric" autocomplete="off" placeholder="Schwab order #" aria-label="Schwab order number"><input class="strategy-field wide" type="password" id="cc-order-key" autocomplete="off" placeholder="Private access key (once per page)" aria-label="Covered-call access key"></div>'+
-    '<div class="strategy-actions" style="flex-wrap:wrap"><button class="abtn" id="cc-order-verify">Verify order</button><button class="abtn" id="cc-order-confirm" disabled>Register covered order</button></div><div class="ssub" id="cc-order-status" role="status" aria-live="polite" style="margin-top:8px">Enter order number after execution.</div><div id="cc-order-legs"></div><div class="strategy-actions"><button class="abtn" id="cc-order-refresh" hidden>Refresh income</button><button class="abtn" id="cc-order-history">Recent registrations</button></div><div id="cc-order-history-list"></div></div>';
+    '<div class="strategy-grid" style="margin-top:10px"><select class="strategy-field" id="cc-order-account" aria-label="Account"><option value="Account 1">Account 1</option><option value="Account 2">Account 2</option></select><input class="strategy-field" id="cc-order-number" inputmode="numeric" autocomplete="off" placeholder="Schwab order #" aria-label="Schwab order number"></div>'+
+    '<div class="strategy-actions" style="flex-wrap:wrap"><button class="abtn" id="cc-order-verify">Verify order</button><button class="abtn" id="cc-order-confirm" disabled>Register covered order</button></div><div class="ssub" id="cc-order-status" role="status" aria-live="polite" style="margin-top:8px">Enter order number after execution.</div><div id="cc-order-legs"></div><div class="strategy-actions"><button class="abtn" id="cc-order-refresh" hidden>Refresh income</button></div></div>';
   host.appendChild(c);var q=function(id){return c.querySelector('#cc-order-'+id);},preview=null,busy=false;
-  function params(){return {account:q('account').value,orderId:q('number').value.trim(),accessKey:q('key').value.trim()};}
+  function params(){return {account:q('account').value,orderId:q('number').value.trim()};}
   function show(msg){q('status').textContent=msg;}
   function row(parent,msg){var el=document.createElement('div');el.className='ssub';el.style.padding='6px 0';el.textContent=msg;parent.appendChild(el);}
-  function buttons(){q('verify').disabled=busy;q('history').disabled=busy;q('confirm').disabled=busy||!preview||preview.alreadyRegistered;['account','number','key'].forEach(function(k){q(k).disabled=busy;});}
+  function buttons(){q('verify').disabled=busy;q('confirm').disabled=busy||!preview||preview.alreadyRegistered;['account','number'].forEach(function(k){q(k).disabled=busy;});}
   function reset(){preview=null;q('legs').textContent='';q('refresh').hidden=true;show('Verify the current order.');buttons();}
-  ['account','number','key'].forEach(function(k){q(k).addEventListener('input',reset);});
-  function call(action,p){if(busy)return Promise.reject(Error('Request in progress'));if(!p.accessKey)return Promise.reject(Error('Enter your private access key'));busy=true;buttons();return rikiPmPost_(action,p).then(function(r){if(!r||!r.success)throw Error(r&&r.error||'Order check failed');return r;}).finally(function(){busy=false;buttons();});}
+  ['account','number'].forEach(function(k){q(k).addEventListener('input',reset);});
+  function call(action,p){if(busy)return Promise.reject(Error('Request in progress'));busy=true;buttons();return rikiPmPost_(action,p).then(function(r){if(!r||!r.success)throw Error(r&&r.error||'Order check failed');return r;}).finally(function(){busy=false;buttons();});}
   q('verify').onclick=function(){var p=params();if(!/^[0-9]{1,24}$/.test(p.orderId)){show('Enter the exact Schwab order number.');return;}reset();show('Checking Schwab executions…');call('ccOrderPreview',p).then(function(r){preview=r;q('legs').textContent='';(r.legs||[]).forEach(function(l){row(q('legs'),l.kind+' · '+l.symbol+' · '+l.qty+' contract(s) · $'+Number(l.netCash).toFixed(2));});show(r.reviewRequired?'REVIEW REQUIRED — this order was already persisted. Save the declaration to flag its audit. Income is not corrected yet.':r.alreadyRegistered?'Already registered — no duplicate exclusion.':r.alreadyExcluded?'Already excluded in ledger. Register the order for your records.':'Verified. Confirm only if every listed fill belongs to covered calls.');buttons();}).catch(function(e){show(errMsg(e));});};
   q('confirm').onclick=function(){if(!preview||busy)return;var p=params();p.digest=preview.digest;p.confirm='1';p.reviewRequired=preview.reviewRequired?'1':'0';if(!confirm(preview.reviewRequired?'Save this late covered-call declaration for review? Income will not be corrected automatically, and the affected audit cannot certify.':'Exclude ALL verified fills of this order from weekly income? This is an accounting classification only.'))return;show('Rechecking and registering…');call('ccOrderRegister',p).then(function(r){preview=r;preview.alreadyRegistered=true;show(r.reviewRequired?'REVIEW REQUIRED — order declaration saved, affected audit blocked. Income still requires correction.':r.alreadyRegistered?'Already registered. No duplicate exclusion.':'Registered. Covered-call declaration saved. Refresh to verify the income display.');q('refresh').hidden=!!r.reviewRequired;buttons();}).catch(function(e){show(errMsg(e));preview=null;buttons();});};
   q('refresh').onclick=function(){doRefresh();};
-  q('history').onclick=function(){show('Loading registered orders…');call('ccOrderHistory',params()).then(function(r){var out=q('history-list');out.textContent='';var orders=r.orders||[];if(!orders.length)row(out,'No order registrations yet. Existing covered positions remain in the original registry.');orders.forEach(function(o){row(out,(o.reviewRequired?'REVIEW REQUIRED · ':'')+o.day+' · '+o.account+' · #'+o.orderId+' · '+(o.legs||[]).map(function(l){return l.kind+' '+l.qty+' '+l.symbol;}).join(' / '));});show('Recent registered orders loaded.');}).catch(function(e){show(errMsg(e));});};
 }
 function renderSettings(d){
 rikiCcOrderPanelV1_(d);

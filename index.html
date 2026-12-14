@@ -1602,7 +1602,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.61';
+var RIKI_APP_VERSION='V2.0.62';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -2510,12 +2510,131 @@ if(key==='s'){renderSettings(d);return;}
 // Lightweight render path: update only what the user can currently see.
 // Hidden tabs are rendered on demand when opened. This avoids rebuilding the
 // whole terminal DOM on every background wake/static snapshot (especially iOS).
+// Holiday reporting decisions are server-owned; never infer a default.
+var RIKI_HF_CLIENT_V262=null,RIKI_HF_REQ_V262=0,RIKI_HF_LAST_V262=0,RIKI_HF_BUSY_V262=false;
+var RIKI_HF_KNOWN_CLIENT_V262=['2026-12-25','2027-01-01','2027-03-26','2027-06-18','2027-12-24','2028-04-14'];
+function rikiHfClientWeekV262_(value){
+ var m=String(value||'').match(/^\d{4}-\d{2}-\d{2}/);if(!m)return '';
+ var d=new Date(m[0]+'T12:00:00Z');if(isNaN(d.getTime()))return '';
+ d.setUTCDate(d.getUTCDate()+(5-d.getUTCDay()+7)%7);return d.toISOString().slice(0,10);
+}
+function rikiHfClientInfoV262_(value,d){
+ var w=rikiHfClientWeekV262_(value),state=RIKI_HF_CLIENT_V262||(d&&d.holidayFriday)||{};
+ if(state.weeks&&state.weeks[w])return state.weeks[w];
+ if(RIKI_HF_KNOWN_CLIENT_V262.indexOf(w)>=0)return {week:w,accountingDate:null,choice:null};
+ return null;
+}
+function rikiHfClientDuplicateV262_(week,d){return ((d&&d.allClosed)||[]).concat((d&&d.archRows)||[]).filter(function(r){return rikiHfClientWeekV262_(r[0])===week;}).length>1;}
+function rikiHfClientDateV262_(value,d){
+ var raw=rikiCleanHistoryPeriod_(value),h=rikiHfClientInfoV262_(raw,d);
+ if(h&&rikiHfClientDuplicateV262_(h.week,d))return null;
+ return h?h.accountingDate:raw;
+}
+function rikiHfClientLabelV262_(value,d){
+ var raw=rikiCleanHistoryPeriod_(value),h=rikiHfClientInfoV262_(raw,d);
+ return h?(h.accountingDate||h.week+' · reporting pending'):raw;
+}
+function rikiHfRenderV262_(d){
+ var state=RIKI_HF_CLIENT_V262||(d&&d.holidayFriday)||{},pending=state.pending||[],recovery=state.recovery||[],historyPending=state.historyPending||[];
+ var duplicate=Object.keys(state.weeks||{}).some(function(w){return rikiHfClientDuplicateV262_(w,d);});
+ var host=document.getElementById('riki-holiday-friday-v262');
+ if(!pending.length&&!state.error&&!duplicate&&!recovery.length&&!historyPending.length){if(host)host.remove();return;}
+ if(!host){host=document.createElement('div');host.id='riki-holiday-friday-v262';var app=ge('app'),content=ge('content');if(app&&content)app.insertBefore(host,content);else document.body.appendChild(host);}
+ host.style.cssText='padding:8px 12px;max-height:30vh;overflow:auto;';
+ host.innerHTML='';
+ if(state.error){var error=document.createElement('div');error.className='warn urg';error.textContent='Holiday accounting verification unavailable. Affected totals are not certified. '+state.error;host.appendChild(error);}
+ if(duplicate){var dup=document.createElement('div');dup.className='warn urg';dup.textContent='Duplicate holiday week in saved snapshot. Affected totals withheld; refresh Legacy data.';host.appendChild(dup);}
+ historyPending.forEach(function(w){var note=document.createElement('div');note.className='warn';note.textContent='Holiday reporting choice saved for '+w+' · certified history synchronization pending.';host.appendChild(note);});
+ recovery.forEach(function(x){var note=document.createElement('div');note.className='warn';var last=x.last&&x.last.status;note.textContent='Holiday '+x.week+' · '+(x.evidenceSaved?'Schwab evidence saved':'Schwab evidence not yet verified')+' · '+(x.accountingDate?'audit/backup recovery pending':'reporting choice required')+(last?' · '+last:'');host.appendChild(note);});
+ pending.forEach(function(h){
+  var el=document.createElement('div');el.className='warn';el.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px;';
+  var msg=document.createElement('span');msg.style.flex='1 1 220px';msg.textContent='Holiday Friday '+h.week+' · last trading day '+h.actual+'. Choose the accounting date. Monthly/YTD, audit and backup are pending; weekly positions remain visible.';el.appendChild(msg);
+  ['ACTUAL','FRIDAY'].forEach(function(choice){
+   var date=choice==='ACTUAL'?h.actual:h.week,b=document.createElement('button');b.type='button';b.className='abtn';b.textContent='Report '+date;b.disabled=RIKI_HF_BUSY_V262;
+   b.onclick=function(){if(RIKI_HF_BUSY_V262)return;rikiHfGoogleConfirmV262_(h,choice,date);
+   };el.appendChild(b);
+  });host.appendChild(el);
+ });
+}
+// Fresh Google confirmation only for permanent accounting decisions.
+// Keep credential in memory for the single POST; never store or log it.
+function rikiHfGoogleConfirmV262_(h,choice,date){
+ if(RIKI_HF_BUSY_V262)return;
+ if(!window.google||!google.accounts||!google.accounts.id){toast('Google sign-in not available. Reload RiKi and retry.',5000);return;}
+ RIKI_HF_BUSY_V262=true;++RIKI_HF_REQ_V262;rikiHfRenderV262_(DATA);
+ var clientId=document.getElementById('g_id_onload').getAttribute('data-client_id');
+ var overlay=document.createElement('div'),panel=document.createElement('div'),heading=document.createElement('div'),desc=document.createElement('div'),buttonHost=document.createElement('div'),status=document.createElement('div'),cancel=document.createElement('button');
+ overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','riki-hf-google-title');
+ overlay.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.68);';
+ panel.style.cssText='width:100%;max-width:360px;padding:22px;border-radius:14px;background:var(--bg,#141419);color:var(--text,#f4f4f4);border:1px solid rgba(150,150,150,.3);box-shadow:0 10px 40px #0006;display:flex;flex-direction:column;gap:14px;';
+ heading.id='riki-hf-google-title';heading.style.cssText='font-weight:700;font-size:17px;';heading.textContent='Confirm reporting date';
+ desc.style.cssText='font-size:13px;line-height:1.55;';desc.textContent='Assign all income for week ending '+h.week+' to '+date+'. Sign in with your RiKi Google account to confirm this permanent decision.';
+ status.setAttribute('role','status');status.style.cssText='font-size:12px;line-height:1.5;';status.textContent='Preparing secure confirmation…';
+ buttonHost.style.cssText='min-height:44px;display:flex;justify-content:center;';
+ cancel.type='button';cancel.className='abtn';cancel.textContent='Cancel';
+ panel.append(heading,desc,buttonHost,status,cancel);overlay.appendChild(panel);document.body.appendChild(overlay);
+ var closed=false,submitting=false,challenge=null,initialized=false;
+ function finish_(message){
+   if(closed)return;closed=true;document.removeEventListener('keydown',escape_);
+   overlay.remove();
+   if(initialized){try{google.accounts.id.cancel();google.accounts.id.initialize({client_id:clientId,callback:onGoogleSignIn,auto_select:true,use_fedcm_for_prompt:true});}catch(ignore){}}
+   RIKI_HF_BUSY_V262=false;RIKI_HF_LAST_V262=0;
+   if(message)toast(message,5000);
+   if(DATA)renderAll(DATA);
+ }
+ function escape_(event){if(event.key==='Escape'&&!submitting)finish_();}
+ cancel.onclick=function(){if(!submitting)finish_();};document.addEventListener('keydown',escape_);cancel.focus();
+ var request={week:h.week,actual:h.actual,choice:choice};
+ fetch(BACKEND,{method:'POST',body:new URLSearchParams(Object.assign({action:'holidayFridayGoogleChallenge'},request))})
+ .then(function(r){return r.json();}).then(function(j){
+   if(closed)return;
+   if(!j||!j.success||j.clientId!==clientId||!j.nonce||Number(j.expiresMs)<=Date.now())throw Error('Google confirmation unavailable. Refresh RiKi and retry.');
+   challenge=j;
+   google.accounts.id.cancel();
+   google.accounts.id.initialize({client_id:clientId,callback:function(response){
+     if(closed||submitting)return;
+     if(!response||!response.credential||!challenge||Date.now()>=Number(challenge.expiresMs)){finish_('Google confirmation expired. Select your reporting date again.');return;}
+     submitting=true;cancel.disabled=true;buttonHost.style.display='none';status.textContent='Verifying Google account and saving reporting date…';
+     var body=new URLSearchParams(Object.assign({action:'holidayFridayChoose',nonce:challenge.nonce,credential:response.credential},request));
+     fetch(BACKEND,{method:'POST',body:body}).then(function(r){return r.json();}).then(function(result){
+       if(!result||!result.success||!result.holidayFriday)throw Error(result&&result.error||'Reporting choice not confirmed. Refresh RiKi and retry.');
+       RIKI_HF_CLIENT_V262=result.holidayFriday;if(DATA)DATA.holidayFriday=result.holidayFriday;
+       RIKI_V5_LEGACY_YEAR_CACHE={};RIKI_V5_LEGACY_WEEK_CACHE={};
+       finish_('Reporting date saved: '+date);
+     }).catch(function(){finish_('Google approval not confirmed. Refresh RiKi before retrying.');});
+   },nonce:j.nonce,auto_select:false,button_auto_select:false,login_hint:ALLOWED_EMAIL,ux_mode:'popup',use_fedcm_for_prompt:false});
+   initialized=true;
+   google.accounts.id.renderButton(buttonHost,{type:'standard',theme:'filled_black',size:'large',shape:'pill',text:'continue_with',width:Math.min(300,Math.max(200,panel.clientWidth-44))});
+   status.textContent='Only your authorized Google account can approve this choice.';
+ }).catch(function(){finish_('Google confirmation unavailable. Refresh RiKi and retry.');});
+}
+function rikiHfRefreshV262_(d){
+ rikiHfRenderV262_(d);
+ if(RIKI_HF_BUSY_V262||Date.now()-RIKI_HF_LAST_V262<60000)return;
+ RIKI_HF_LAST_V262=Date.now();var req=++RIKI_HF_REQ_V262;
+ fetch(BACKEND+'?action=holidayFridayStatus&_='+Date.now()).then(function(r){return r.json();}).then(function(j){
+  if(req!==RIKI_HF_REQ_V262)return;
+  if(!j||!j.success||!j.holidayFriday)throw Error(j&&j.error||'Status unavailable');
+  var old=RIKI_HF_CLIENT_V262||(DATA&&DATA.holidayFriday)||null;
+  RIKI_HF_CLIENT_V262=j.holidayFriday;if(DATA)DATA.holidayFriday=j.holidayFriday;
+  if(JSON.stringify(old)!==JSON.stringify(j.holidayFriday)&&DATA){RIKI_V5_LEGACY_YEAR_CACHE={};RIKI_V5_LEGACY_WEEK_CACHE={};rikiRenderActiveTab_(DATA,activeTab);}
+  rikiHfRenderV262_(DATA);
+ }).catch(function(e){
+  if(req!==RIKI_HF_REQ_V262)return;
+  var prior=RIKI_HF_CLIENT_V262||(DATA&&DATA.holidayFriday)||{};
+  RIKI_HF_CLIENT_V262=Object.assign({},prior,{error:String(e.message||e)});
+  if(DATA)rikiRenderActiveTab_(DATA,activeTab);
+  rikiHfRenderV262_(DATA);
+ });
+}
+
 function renderAll(d){
 DATA=d;
 updateModeUI();
 renderHeader(d);
 rikiRenderActiveTab_(d,activeTab);
 if(typeof rikiBetaRenderGlobalBanner_==='function')rikiBetaRenderGlobalBanner_(d);
+rikiHfRefreshV262_(d);
 }
 function rikiShowTimestampSyncing_(){
 var el=ge('utime');
@@ -3378,7 +3497,8 @@ return !!(week&&Array.isArray(week.tickerRows)&&week.tickerRows.length);
 }
 function rikiV5LoadLegacyWeekDetail_(period,archiveFallback,host){
 period=rikiCleanHistoryPeriod_(period);host=host||ge('legacy-week-detail');var archiveOnly=rikiV5LegacyArchiveOnlyWeek_(period,archiveFallback);if(archiveOnly){rikiV5RenderLegacyWeekDetail_(archiveOnly,host);return;}
-var year=String(period||'').substring(0,4),url=RIKI_V5_HISTORY_BASE+'/legacy/'+year+'.json';
+var attribution=rikiHfClientDateV262_(period,DATA),year=String(attribution||period||'').substring(0,4),url=RIKI_V5_HISTORY_BASE+'/legacy/'+year+'.json';
+if(!attribution){if(host)host.innerHTML='<div class="empty">Holiday reporting date pending; certified ticker detail not yet available.</div>';return;}
 if(host)host.innerHTML='<div class="empty">Loading ticker detail…</div>';
 function renderIfReady_(week){if(!rikiV5LegacyWeekHasTickerRows_(week))return false;RIKI_V5_LEGACY_WEEK_CACHE[period]=week;rikiV5RenderLegacyWeekDetail_(week,host);return true;}
 function gasFallback_(){
@@ -3391,7 +3511,7 @@ rikiV5StaticJson_(url).then(function(file){RIKI_V5_LEGACY_YEAR_CACHE[year]=file|
 }
 function rikiV5BuildLegacyMonthDetail_(month,file){
 month=String(month||'').substring(0,7);var archiveWeeks=rikiV5LegacyArchiveWeekMap_(),weekSet={},weeks=(file&&file.weeks)||{};
-Object.keys(archiveWeeks).forEach(function(w){if(w.substring(0,7)===month)weekSet[w]=true;});Object.keys(weeks).forEach(function(w){var clean=rikiCleanHistoryPeriod_(w);if(clean.substring(0,7)===month)weekSet[clean]=true;});
+Object.keys(archiveWeeks).forEach(function(w){var a=rikiHfClientDateV262_(w,DATA);if(a&&a.slice(0,7)===month)weekSet[w]=true;});Object.keys(weeks).forEach(function(w){var clean=rikiCleanHistoryPeriod_(w),a=rikiHfClientDateV262_(clean,DATA);if(a&&a.slice(0,7)===month)weekSet[clean]=true;});
 var rows=[],archiveOnly=false,missingWeeks=0;Object.keys(weekSet).sort().forEach(function(week){
 if(week<RIKI_V5_LEGACY_MULTI_TICKER_START){var a=rikiV5LegacyArchiveOnlyWeek_(week,archiveWeeks[week]);if(a){Array.prototype.push.apply(rows,a.tickerRows||[]);archiveOnly=true;}return;}
 var w=weeks[week];if(rikiV5LegacyWeekHasTickerRows_(w))Array.prototype.push.apply(rows,w.tickerRows||[]);else if(archiveWeeks[week])missingWeeks++;
@@ -3411,6 +3531,10 @@ d=d||{};
 var monthly={};
 function normMon(k){var us=k.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(us)return us[3]+'-'+us[1].padStart(2,'0')+'-'+us[2].padStart(2,'0');var usShort=k.match(/^(\d{1,2})\/(\d{4})$/);if(usShort)return usShort[2]+'-'+usShort[1].padStart(2,'0');return k;}
 var mBase=d.monthly||{};
+// Rebuild closed amounts when a holiday is present, including stale published snapshots.
+var closed=d.allClosed||[];if(closed.some(function(r){return !!rikiHfClientInfoV262_(r[0],d);})){
+ mBase={};var seen={};closed.forEach(function(r){var h=rikiHfClientInfoV262_(r[0],d),date=rikiHfClientDateV262_(r[0],d);if(h&&seen[h.week])return;if(h)seen[h.week]=true;if(!date)return;var m=date.slice(0,7),x=mBase[m]||(mBase[m]={a1:0,a2:0,total:0});x.a1+=money(r[1]);x.a2+=money(r[3]);x.total+=money(r[6]);});
+}
 Object.keys(mBase).forEach(function(k){var nk=normMon(k).substring(0,7);if(!monthly[nk])monthly[nk]={a1:0,a2:0,total:0};monthly[nk].a1+=mBase[k].a1||0;monthly[nk].a2+=mBase[k].a2||0;monthly[nk].total+=mBase[k].total||0;});
 var archRows=d.archRows||[];
 var activeMonths=new Set(),weekOpenCounts=[0,0,0,0],archiveBankedByYear={};
@@ -3419,7 +3543,8 @@ function historyOpenCount_(value){var m=String(value||'').match(/(\d+)P\s*\/\s*(
 var historyWeekKeys=['THIS WEEK','NEXT WEEK','WEEK AFTER','+3 WEEKS'];
 archRows.forEach(function(row){
 var raw=String(row[0]||''),dm=raw.match(/(\d{4}-\d{2})/);if(!dm)return;
-var mo=dm[1],a1b=money(row[1]||0),a2b=money(row[3]||0),wi=historyWeekKeys.findIndex(function(k){return raw.toUpperCase().indexOf(k)>=0;}),hasOpen=wi>=0&&Number(weekOpenCounts[wi]||0)>0;
+var reportDate=rikiHfClientDateV262_(raw,d);if(!reportDate)return;
+var mo=reportDate.slice(0,7),a1b=money(row[1]||0),a2b=money(row[3]||0),wi=historyWeekKeys.findIndex(function(k){return raw.toUpperCase().indexOf(k)>=0;}),hasOpen=wi>=0&&Number(weekOpenCounts[wi]||0)>0;
 if(!hasOpen&&Math.abs(a1b)<0.005&&Math.abs(a2b)<0.005)return;
 if(!monthly[mo])monthly[mo]={a1:0,a2:0,total:0};
 monthly[mo].a1+=a1b;monthly[mo].a2+=a2b;monthly[mo].total+=a1b+a2b;
@@ -3430,7 +3555,7 @@ if(hasOpen)activeMonths.add(mo);
 return{monthly:monthly,activeMonths:activeMonths,archiveBankedByYear:archiveBankedByYear};
 }
 function rikiV5LegacyYtdFromBankedMonths_(d,year,summary){
-var out=rikiV5LegacyYtdFromClosedRows_((d&&d.allClosed)||[],year),months=(summary&&summary.monthly)||{};
+var out=rikiV5LegacyYtdFromClosedRows_((d&&d.allClosed)||[],year,d),months=(summary&&summary.monthly)||{};
 var keys=Object.keys(months).filter(function(m){return m.substring(0,4)===String(year);});
 if(keys.length){
   out.a1=0;out.a2=0;out.total=0;
@@ -3441,11 +3566,11 @@ out.openWeekBanked=money((summary&&summary.archiveBankedByYear&&summary.archiveB
 return out;
 }
 
-function rikiV5LegacyYtdFromClosedRows_(rows,year){
+function rikiV5LegacyYtdFromClosedRows_(rows,year,d){
 var out={year:String(year),a1:0,a2:0,total:0,weeks:0,through:''};
 (rows||[]).forEach(function(row){
-var week=rikiCleanHistoryPeriod_(row&&row[0]||'');
-if(String(week).substring(0,4)!==String(year))return;
+var week=rikiHfClientDateV262_(row&&row[0]||'',d||DATA);
+if(!week||String(week).substring(0,4)!==String(year))return;
 out.a1+=money(row&&row[1]);out.a2+=money(row&&row[3]);out.total+=money(row&&row[6]);out.weeks++;
 if(!out.through||week>out.through)out.through=week;
 });
@@ -3534,8 +3659,10 @@ histMode = 'weeks';
 updateHistoryModeButtons();
 }
 var d=DATA||MOCK;var el=ge('hc');el.innerHTML='';
-var bankedView=rikiV5LegacyBankedMonths_(d);
-rikiV5RenderLegacyYtd_(el,d,bankedView);
+var hf=RIKI_HF_CLIENT_V262||d.holidayFriday||{},bankedView=rikiV5LegacyBankedMonths_(d);
+if(!RIKI_HF_CLIENT_V262){var pendingCheck=document.createElement('div');pendingCheck.className='warn';pendingCheck.textContent='Verifying holiday accounting…';el.appendChild(pendingCheck);if(histMode==='monthly')return;}
+else if(hf.error){var msg=document.createElement('div');msg.className='warn urg';msg.textContent='Monthly and YTD totals withheld until holiday accounting can be verified.';el.appendChild(msg);if(histMode==='monthly')return;}
+else rikiV5RenderLegacyYtd_(el,d,bankedView);
 if(histMode==='weeks'){
 var rows=d.allClosed||[],selectedWeek=String(RIKI_HISTORY_SELECTED_PERIOD.weeks||'');
 var knownWeeks=rows.map(function(r){return rikiCleanHistoryPeriod_(r&&r[0]||'');});
@@ -3547,7 +3674,7 @@ if(!rows.length){tb.innerHTML='<tr><td colspan="4" style="text-align:center;padd
 else{rows.slice().reverse().forEach(function(row){
 var lbl=rikiCleanHistoryPeriod_(row[0]||'—'),a1=money(row[1]),a2=money(row[3]),tot=money(row[6]),isOpen=lbl===selectedWeek;
 var tr=document.createElement('tr');tr.className='history-period-row'+(isOpen?' selected':'');tr.setAttribute('data-period',lbl);tr.setAttribute('aria-expanded',isOpen?'true':'false');tr.title=isOpen?'Collapse ticker breakdown':'Expand ticker breakdown';
-tr.innerHTML='<td style="text-align:left"><span class="history-period-main"><span class="history-chevron">›</span><span>'+escHtml(lbl)+'</span></span></td><td class="'+cc(a1)+'">'+fmt(a1)+'</td><td class="'+cc(a2)+'">'+fmt(a2)+'</td><td class="'+cc(tot)+'">'+fmtS(tot)+'</td>';
+tr.innerHTML='<td style="text-align:left"><span class="history-period-main"><span class="history-chevron">›</span><span>'+escHtml(rikiHfClientLabelV262_(lbl,d))+'</span></span></td><td class="'+cc(a1)+'">'+fmt(a1)+'</td><td class="'+cc(a2)+'">'+fmt(a2)+'</td><td class="'+cc(tot)+'">'+fmtS(tot)+'</td>';
 tr.addEventListener('click',function(){var same=RIKI_HISTORY_SELECTED_PERIOD.weeks===lbl;RIKI_HISTORY_SELECTED_PERIOD.weeks=same?'':lbl;haptic();renderHist();});tb.appendChild(tr);
 if(isOpen){var dr=document.createElement('tr');dr.className='history-inline-detail';dr.innerHTML='<td colspan="4"><div class="history-inline-host" id="legacy-week-detail-inline"></div></td>';tb.appendChild(dr);}
 });}

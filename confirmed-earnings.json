@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "checkedAt": "2026-12-14T01:10:00Z",
+  "through": "2026-12-25",
+  "coverage": "partial",
+  "events": [
+    {
+      "ticker": "ORCL",
+      "date": "2026-12-14",
+      "session": "AMC",
+      "confirmed": true,
+      "source": "https://investor.oracle.com/investor-news/news-details/2026/Oracle-Sets-the-Date-for-its-Second-Quarter-Fiscal-Year-2027-Earnings-Announcement/default.aspx"
+    },
+    {
+      "ticker": "MU",
+      "date": "2026-12-17",
+      "session": "TBD",
+      "confirmed": true,
+      "source": "https://investors.micron.com/news/press-release/2026/Micron-Technology-to-Report-Fiscal-First-Quarter-Results-on-December-17-2026/"
+    },
+    {
+      "ticker": "NKE",
+      "date": "2026-12-17",
+      "session": "AMC",
+      "releaseTimeEt": "16:15",
+      "approximate": true,
+      "confirmed": true,
+      "source": "https://investors.nike.com/news-events/press-releases/detail/580/nike-inc-announces-second-quarter-fiscal-2027-earnings-and-conference-call"
+    }
+  ]
+}

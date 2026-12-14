@@ -1602,7 +1602,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.59';
+var RIKI_APP_VERSION='V2.0.60';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -2660,6 +2660,7 @@ var c = chData();
 var dw=ge('dw'), dc=ge('dc'), dcp=ge('dcp');
 dw.innerHTML=''; dc.innerHTML=''; dcp.innerHTML='';
 if(typeof rikiRenderPmCalibrationReminder_==='function')rikiRenderPmCalibrationReminder_(dw,d);
+rikiScreenErMaybeRefresh_();
 var banner=document.createElement('div');
 banner.className='churner-banner';
 // CHURNER_TODAY_STATE_REFRESH_V1
@@ -2825,6 +2826,7 @@ if(isChurnerMode()) { renderChurnerDash(d); return; }
 var dw=ge('dw');dw.innerHTML='';
 var w=d.warnings||{};
 rikiRenderPmCalibrationReminder_(dw,d);
+rikiScreenErMaybeRefresh_();
 function warnMsg(raw,isHoliday){
 if(!raw)return null;
 var dm=String(raw).match(/(\d{4}-\d{2}-\d{2})/);
@@ -5768,20 +5770,62 @@ function rikiScreenErLabel_(r){
   var tip='Issuer-confirmed earnings '+e.date+' · '+time+' · '+e.source+(e.date===r.expiry?' · Expiration-day exercise/assignment timing may matter':'');
   return '<span class="scr-er-label" title="'+rikiScreenEscape_(tip)+'" style="display:block;font-size:9px;font-weight:600;line-height:1.25;color:var(--red,#ef4444);white-space:nowrap">ER '+rikiScreenEscape_(date+' '+(session==='TBD'?'':session)).trim()+'</span>';
 }
+function erWindow(now){
+  var p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(now),m={};p.forEach(function(x){m[x.type]=x.value;});
+  var d=new Date(Date.UTC(+m.year,+m.month-1,+m.day)),day=d.getUTCDay();
+  var sunday=new Date(d.getTime()-(day===0&&+m.hour<21?7:day)*86400000);
+  return {sunday:sunday.toISOString().slice(0,10),through:new Date(sunday.getTime()+12*86400000).toISOString().slice(0,10)};
+}
+function erDate(now){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).reduce(function(m,p){if(p.type!=='literal')m[p.type]=p.value;return m;},{});}
+function erKey(xs){var a=Array.from(new Set((xs||[]).map(function(t){return String(t||'').trim().toUpperCase();}).filter(Boolean))).sort().join(',');var h=2166136261;for(var i=0;i<a.length;i++){h=Math.imul(h^a.charCodeAt(i),16777619)>>>0;}return a?('fnv1a32:'+('00000000'+h.toString(16)).slice(-8)):'';}
+function erHealth(x,failed,loading,now,checkedDay,required,expiry,scopeOk){
+ var w=erWindow(now),errors=[];
+ if(failed)errors.push('Calendar download failed');
+ if(!x){errors.push(loading?'Calendar verification in progress':'No verified calendar loaded');return errors;}
+ if(checkedDay<w.sunday)errors.push('Sunday earnings check missed or not published');
+ if(x.through<w.through)errors.push('Two-week coverage ends early');
+ if(x.coverage!=='complete')errors.push('Earnings research incomplete');
+ else if(!required||x.universeKey!==required)errors.push('Current RiKi ticker coverage not verified');
+ if(expiry&&expiry>x.through)errors.push('Selected expiry outside calendar coverage');
+ if(!scopeOk)errors.push('Some scan tickers outside verified RiKi universe');
+ return errors;
+}
+var RIKI_SCREEN_ER_LAST_ATTEMPT=0;
+function rikiScreenErHealth_(screen){
+ var x=RIKI_SCREEN_CONFIRMED_ER,now=new Date(),cd=x?erDate(new Date(x.checkedAt)):null,checkedDay=cd?cd.year+'-'+cd.month+'-'+cd.day:'',configured=rikiScreenConfiguredTickers_(),known=new Set(configured);
+ var expiry='',scopeOk=true;
+ if(screen&&rikiScreenEl_('scr-exp')){
+   try{expiry=rikiScreenResolveExpiry_(rikiScreenReadControls_())||'';}catch(ignore){}
+   (RIKI_SCREEN_RESULTS||[]).forEach(function(r){if(String(r.expiry||'')>expiry)expiry=String(r.expiry);if(!known.has(String(r.ticker||'').toUpperCase()))scopeOk=false;});
+   var custom=rikiScreenEl_('scr-custom');if(custom&&String(custom.value||'').split(/[\s,]+/).some(function(t){return t&&!known.has(t.toUpperCase());}))scopeOk=false;
+ }
+ return erHealth(x,RIKI_SCREEN_ER_LOAD_FAILED,RIKI_SCREEN_ER_LOADING,now,checkedDay,erKey(configured),expiry,scopeOk);
+}
+function rikiScreenErBanner_(host,id,screen){
+ if(!host)return;
+ var issues=rikiScreenErHealth_(screen),el=document.getElementById(id);
+ if(!issues.length){if(el)el.remove();return;}
+ if(!el){el=document.createElement('div');el.id=id;el.className='warn';el.setAttribute('role','status');if(screen)host.insertBefore(el,host.firstChild);else host.appendChild(el);}
+ var x=RIKI_SCREEN_CONFIRMED_ER,detail=x?' · Last calendar: '+rikiEtTime_(Date.parse(x.checkedAt))+' · through '+x.through:'';
+ el.textContent='⚠ Earnings calendar: '+issues.join(' · ')+detail+' · Missing red ER labels are NOT verified clearance.';
+}
 function rikiScreenErStatus_(){
-  var el=rikiScreenEl_('scr-er-status');if(!el)return;
-  var x=RIKI_SCREEN_CONFIRMED_ER,today=rikiScreenErToday_();
-  if(!x){el.textContent=RIKI_SCREEN_ER_LOADING?'Confirmed earnings: loading…':'Confirmed earnings unavailable · no flag does not establish clearance';return;}
-  var stale=Date.now()-Date.parse(x.checkedAt)>8*86400000||x.through<today;
-  var outside=(RIKI_SCREEN_RESULTS||[]).some(function(r){return String(r.expiry||'')>x.through;});
-  el.textContent='Confirmed earnings · checked '+rikiEtTime_(Date.parse(x.checkedAt))+' · through '+x.through+(x.coverage!=='complete'?' · partial coverage':'')+(stale?' · STALE':'')+(outside?' · expiry outside coverage':'')+(RIKI_SCREEN_ER_LOAD_FAILED?' · reload failed; prior data retained':'')+' · informational only';
+ rikiScreenErBanner_(document.getElementById('dw'),'riki-er-dash-warning',false);
+ rikiScreenErBanner_(rikiScreenEl_('scr-er-banner-host'),'riki-er-screen-warning',true);
+ var el=rikiScreenEl_('scr-er-status');if(!el)return;
+ var x=RIKI_SCREEN_CONFIRMED_ER;
+ el.textContent=x?'Confirmed earnings · checked '+rikiEtTime_(Date.parse(x.checkedAt))+' · through '+x.through+' · '+(rikiScreenErHealth_(true).length?'see warning above':'coverage verified · informational only'):'Confirmed earnings not loaded';
+}
+function rikiScreenErMaybeRefresh_(){
+ rikiScreenErStatus_();
+ if(!RIKI_SCREEN_ER_LOADING&&Date.now()-RIKI_SCREEN_ER_LAST_ATTEMPT>=30*60000)rikiScreenLoadConfirmedEarnings_();
 }
 function rikiScreenLoadConfirmedEarnings_(){
   if(RIKI_SCREEN_ER_LOADING)return Promise.resolve(false);
-  RIKI_SCREEN_ER_LOADING=true;rikiScreenErStatus_();
+  RIKI_SCREEN_ER_LOADING=true;RIKI_SCREEN_ER_LAST_ATTEMPT=Date.now();rikiScreenErStatus_();
   var controller=typeof AbortController==='function'?new AbortController():null,timeout=controller?setTimeout(function(){controller.abort();},12000):null;
   return fetch('https://rikialpha.github.io/tradingincome/confirmed-earnings.json',{cache:'no-store',credentials:'omit',signal:controller?controller.signal:undefined}).then(function(r){if(!r.ok)throw Error('HTTP '+r.status);return r.json();}).then(function(x){
-    if(!x||x.schema!==1||!Array.isArray(x.events)||!isFinite(Date.parse(x.checkedAt))||Date.parse(x.checkedAt)>Date.now()+300000||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.through||'')))throw Error('Invalid earnings feed');
+    if(!x||x.schema!==1||!Array.isArray(x.events)||!isFinite(Date.parse(x.checkedAt))||Date.parse(x.checkedAt)>Date.now()+300000||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.through||''))||['complete','partial'].indexOf(x.coverage)<0||x.events.some(function(e){return !e||e.confirmed!==true||!/^\d{4}-\d{2}-\d{2}$/.test(String(e.date||''))||e.date>x.through||!String(e.ticker||'').trim()||!/^https:\/\/[^/\s]+/i.test(String(e.source||''));}))throw Error('Invalid earnings feed');
     RIKI_SCREEN_CONFIRMED_ER=x;RIKI_SCREEN_ER_LOAD_FAILED=false;return true;
   }).catch(function(){RIKI_SCREEN_ER_LOAD_FAILED=true;return false;}).finally(function(){if(timeout)clearTimeout(timeout);RIKI_SCREEN_ER_LOADING=false;rikiScreenErStatus_();if(!RIKI_SCREEN_BUSY&&RIKI_SCREEN_RESULTS.length)rikiScreenRender_(RIKI_SCREEN_RESULTS);});
 }
@@ -5821,6 +5865,7 @@ function rikiScreenResolveExpiry_(settings){return settings.expiryMode==='DATE'?
 function rikiScreenRefreshEarnings_(){if(!RIKI_SCREEN_BUSY)rikiScreenLoadConfirmedEarnings_();}
 function rikiScreenStartScope_(scope){
   if(RIKI_SCREEN_BUSY)return;
+  rikiScreenErStatus_();
   var settings=rikiScreenReadControls_(),rikiTickers=rikiScreenConfiguredTickers_();
   if(settings.maxOtm<=settings.minOtm){rikiScreenStatus_('Max OTM must be greater than Min OTM.','err');return;}
   if(settings.expiryMode==='DATE'&&!/^\d{4}-\d{2}-\d{2}$/.test(settings.specificExpiry)){rikiScreenStatus_('Choose a specific expiry date.','err');return;}
@@ -5910,7 +5955,7 @@ function rikiScreenRestore_(){
   }
 }
 
-function rikiScreenInit_(){var root=rikiScreenEl_('screen-content');if(!root||root.getAttribute('data-ready')==='1')return;if(window.DATA&&typeof rikiScreenStorePmSnapshot_==='function')rikiScreenStorePmSnapshot_(DATA.pmRisk,DATA.accountBuyingPower);root.innerHTML='<div class="scr-wrap"><div class="scr-hero"><div class="scr-title">Income Screener</div><div class="scr-sub">Premium discovery with PM-aware sizing.</div><span class="scr-badge">MANUAL · READ ONLY</span></div><div class="scr-card"><div class="bp-head"><div><div class="bp-title">Scan controls</div><div class="bp-sub">Premium scan with PM-aware ranking.</div></div><span class="engine-mode-badge active">'+rikiAppVersionLabel_()+'</span></div><div class="scr-grid"><label>Side<select id="scr-side"><option>PUT</option><option>CALL</option></select></label><label>Expiry<select id="scr-exp"><option value="FRIDAY">Nearest Friday (Thu if holiday)</option><option value="DATE">Specific date</option></select></label><label id="scr-expdate-wrap" style="display:none">Expiry date<input id="scr-expdate" type="date"></label><label>Min bid $<input id="scr-minbid" type="number" min="0" step="0.01"></label><label>Min OTM %<input id="scr-minotm" type="number" min="0" step="1"></label><label>Max OTM %<input id="scr-maxotm" type="number" min="1" step="1"></label><label>Post-scan max beta<input id="scr-maxbeta" type="number" min="0.1" step="0.1"></label><label>Post-scan max EPR %<input id="scr-maxepr" type="number" min="1" step="1"></label><label>Post-scan min Stability<input id="scr-minstability" type="number" min="0" max="100" step="1"></label><label>Post-scan min market cap $B<input id="scr-minmcap" type="number" min="0" step="1"><span class="scr-epr-toolbox-note">Stocks only · ETFs exempt · 0 disables</span></label><label>EPR stress mode<select id="scr-eprmode"><option value="AUTO">Saved / proxy (default)</option><option value="30">Toolbox 30%</option><option value="40">Toolbox 40%</option><option value="50">Toolbox 50%</option></select><span class="scr-epr-toolbox-note">Temporary scan assumption only</span></label><label>Min price $<input id="scr-minprice" type="number" min="1" step="1"></label><label>Max price $<input id="scr-maxprice" type="number" min="1" step="10"></label></div><div class="scr-checks"><label><input id="scr-exlev" type="checkbox"> Exclude special ETFs</label><label><input id="scr-stresssafe" type="checkbox"> Stress-OTM strikes only</label></div><div class="scr-exclude-box"><label>Manual ticker exclusions<input id="scr-exclude" placeholder="MU, VKTX, ..."></label><div class="scr-chip-row" id="scr-exclusion-chips"></div></div><details class="scr-epr-box"><summary>EPR Manager · saved TOS values override the historical proxy</summary><div class="scr-epr-grid"><label>Ticker<input id="scr-epr-ticker" placeholder="INTC" maxlength="10"></label><label>EPR % · same down/up<input id="scr-epr-value" type="number" min="0.01" max="100" step="0.1" placeholder="40"></label><button class="abtn" id="scr-epr-save">Save / Update</button><button class="abtn" id="scr-epr-download">Download EPR CSV</button></div><div class="scr-epr-status" id="scr-epr-status"></div><div class="scr-epr-table-wrap" id="scr-epr-table"></div></details><div class="scr-actions"><button class="abtn" id="scr-scan">Scan Market</button><button class="abtn" id="scr-riki">RiKi Tickers Only</button><button class="abtn" id="scr-stop" type="button" style="display:none" aria-label="Stop running screener scan">Stop Scan</button><button class="abtn" id="scr-earnings">Refresh Earnings</button><button class="abtn" id="scr-clear">Clear</button></div><div class="scr-status" id="scr-status"></div><div class="scr-cal-stamp" id="scr-er-status" role="status"></div><div class="scr-pm-snapshot" id="scr-pm-snapshot"></div><div class="scr-cal-stamp" id="scr-cal-stamp"></div><div class="scr-progress"><div id="scr-progress-bar"></div></div><details class="scr-adv"><summary>Advanced / market-wide setup</summary><div class="scr-adv-grid"><label>Screener backend (same RiKi webapp)<input class="scr-url" id="scr-metaurl" readonly></label><label>Min avg stock volume<input id="scr-minvol" type="number" step="100000"></label><label>Min option OI<input id="scr-minoi" type="number" min="0" step="10"></label><label>Market chain budget<input id="scr-budget" type="number" min="20" max="500" step="10"></label><label>Target premium-bearing tickers<input id="scr-targethits" type="number" min="3" max="80" step="1"></label><label>Min DTE (Friday mode)<input id="scr-mindte" type="number" min="0" step="1"></label><label>Custom/pinned tickers<input id="scr-custom" placeholder="META, TSLA, ..."></label></div><div class="scr-note">The sizing board selects the newest completed two-account PM snapshot from scheduled data, manual Risk refresh, runtime memory or local storage; scheduled dashboard hydration can now advance the Screener snapshot instead of freezing an older one. The 40-minute PM freshness limit applies during regular market hours; after hours, completed snapshots remain available for planning with a market-closed warning. The default $10B market-cap floor applies to stocks only; ETFs are exempt. Minimum Stability defaults to 50. Earnings remain non-blocking. Scan never waits on Nasdaq. Manual exclusions are applied before option-chain probing. Confirmed earnings are an informational red sublabel under the ticker only when the contract overlaps the event. Refresh Earnings reloads the independently researched two-week calendar; the scan never waits for it. No automatic earnings exclusions. Coverage gaps and stale data are shown separately.</div></details></div><div class="scr-board" id="scr-cards"></div><div class="scr-results-head"><div><div class="scr-results-title">Opportunity board</div><div class="scr-results-sub" id="scr-results-sub"></div></div><div class="scr-results-tools"><label class="scr-sort">Sort<select id="scr-sort"><option value="OPP">Portfolio Opportunity</option><option value="SPXEFF">SPX $/1K after</option><option value="PNREFF">PNR $/1% after</option><option value="NET">Added Net</option><option value="SCORE">RiKi Score</option><option value="EST">Est Credit</option></select></label><div class="scr-seg"><button id="scr-view-ticker">Best per ticker</button><button id="scr-view-all">All contracts</button></div></div></div><div class="scr-table-wrap" id="scr-results"></div><div class="scr-excluded-panel" id="scr-excluded-panel"><div class="scr-excluded-title">Exclusions this scan</div><div class="scr-chip-row" id="scr-auto-excluded"></div></div><div class="scr-detail" id="scr-detail" style="display:block"></div><div class="scr-note">Standalone effective stress remains the worst modeled short-option loss across SPX +20%, SPX −20%, EPR up and EPR down. The sizing board models a target quantity against the selected account in the newest completed two-account snapshot. PNR $/1% and SPX $/1K use the same active-book efficiency definitions as PM Consumption and show current → after Suggested Add; PUT rows use SPX −20 and CALL rows use SPX +20. After hours these are planning estimates from timestamped snapshots and quotes. PNR is recalculated; EPR is unchanged. OI/volume remain informational only. Saved EPR values from the EPR Manager override the Yahoo proxy. The optional 30/40/50% EPR toolbox mode is a temporary scan assumption and never overwrites the saved registry.</div><div class="scroll-spacer"></div></div>';
+function rikiScreenInit_(){var root=rikiScreenEl_('screen-content');if(!root||root.getAttribute('data-ready')==='1')return;if(window.DATA&&typeof rikiScreenStorePmSnapshot_==='function')rikiScreenStorePmSnapshot_(DATA.pmRisk,DATA.accountBuyingPower);root.innerHTML='<div class="scr-wrap"><div id="scr-er-banner-host"></div><div class="scr-hero"><div class="scr-title">Income Screener</div><div class="scr-sub">Premium discovery with PM-aware sizing.</div><span class="scr-badge">MANUAL · READ ONLY</span></div><div class="scr-card"><div class="bp-head"><div><div class="bp-title">Scan controls</div><div class="bp-sub">Premium scan with PM-aware ranking.</div></div><span class="engine-mode-badge active">'+rikiAppVersionLabel_()+'</span></div><div class="scr-grid"><label>Side<select id="scr-side"><option>PUT</option><option>CALL</option></select></label><label>Expiry<select id="scr-exp"><option value="FRIDAY">Nearest Friday (Thu if holiday)</option><option value="DATE">Specific date</option></select></label><label id="scr-expdate-wrap" style="display:none">Expiry date<input id="scr-expdate" type="date"></label><label>Min bid $<input id="scr-minbid" type="number" min="0" step="0.01"></label><label>Min OTM %<input id="scr-minotm" type="number" min="0" step="1"></label><label>Max OTM %<input id="scr-maxotm" type="number" min="1" step="1"></label><label>Post-scan max beta<input id="scr-maxbeta" type="number" min="0.1" step="0.1"></label><label>Post-scan max EPR %<input id="scr-maxepr" type="number" min="1" step="1"></label><label>Post-scan min Stability<input id="scr-minstability" type="number" min="0" max="100" step="1"></label><label>Post-scan min market cap $B<input id="scr-minmcap" type="number" min="0" step="1"><span class="scr-epr-toolbox-note">Stocks only · ETFs exempt · 0 disables</span></label><label>EPR stress mode<select id="scr-eprmode"><option value="AUTO">Saved / proxy (default)</option><option value="30">Toolbox 30%</option><option value="40">Toolbox 40%</option><option value="50">Toolbox 50%</option></select><span class="scr-epr-toolbox-note">Temporary scan assumption only</span></label><label>Min price $<input id="scr-minprice" type="number" min="1" step="1"></label><label>Max price $<input id="scr-maxprice" type="number" min="1" step="10"></label></div><div class="scr-checks"><label><input id="scr-exlev" type="checkbox"> Exclude special ETFs</label><label><input id="scr-stresssafe" type="checkbox"> Stress-OTM strikes only</label></div><div class="scr-exclude-box"><label>Manual ticker exclusions<input id="scr-exclude" placeholder="MU, VKTX, ..."></label><div class="scr-chip-row" id="scr-exclusion-chips"></div></div><details class="scr-epr-box"><summary>EPR Manager · saved TOS values override the historical proxy</summary><div class="scr-epr-grid"><label>Ticker<input id="scr-epr-ticker" placeholder="INTC" maxlength="10"></label><label>EPR % · same down/up<input id="scr-epr-value" type="number" min="0.01" max="100" step="0.1" placeholder="40"></label><button class="abtn" id="scr-epr-save">Save / Update</button><button class="abtn" id="scr-epr-download">Download EPR CSV</button></div><div class="scr-epr-status" id="scr-epr-status"></div><div class="scr-epr-table-wrap" id="scr-epr-table"></div></details><div class="scr-actions"><button class="abtn" id="scr-scan">Scan Market</button><button class="abtn" id="scr-riki">RiKi Tickers Only</button><button class="abtn" id="scr-stop" type="button" style="display:none" aria-label="Stop running screener scan">Stop Scan</button><button class="abtn" id="scr-earnings">Refresh Earnings</button><button class="abtn" id="scr-clear">Clear</button></div><div class="scr-status" id="scr-status"></div><div class="scr-cal-stamp" id="scr-er-status" role="status"></div><div class="scr-pm-snapshot" id="scr-pm-snapshot"></div><div class="scr-cal-stamp" id="scr-cal-stamp"></div><div class="scr-progress"><div id="scr-progress-bar"></div></div><details class="scr-adv"><summary>Advanced / market-wide setup</summary><div class="scr-adv-grid"><label>Screener backend (same RiKi webapp)<input class="scr-url" id="scr-metaurl" readonly></label><label>Min avg stock volume<input id="scr-minvol" type="number" step="100000"></label><label>Min option OI<input id="scr-minoi" type="number" min="0" step="10"></label><label>Market chain budget<input id="scr-budget" type="number" min="20" max="500" step="10"></label><label>Target premium-bearing tickers<input id="scr-targethits" type="number" min="3" max="80" step="1"></label><label>Min DTE (Friday mode)<input id="scr-mindte" type="number" min="0" step="1"></label><label>Custom/pinned tickers<input id="scr-custom" placeholder="META, TSLA, ..."></label></div><div class="scr-note">The sizing board selects the newest completed two-account PM snapshot from scheduled data, manual Risk refresh, runtime memory or local storage; scheduled dashboard hydration can now advance the Screener snapshot instead of freezing an older one. The 40-minute PM freshness limit applies during regular market hours; after hours, completed snapshots remain available for planning with a market-closed warning. The default $10B market-cap floor applies to stocks only; ETFs are exempt. Minimum Stability defaults to 50. Earnings remain non-blocking. Scan never waits on Nasdaq. Manual exclusions are applied before option-chain probing. Confirmed earnings are an informational red sublabel under the ticker only when the contract overlaps the event. Refresh Earnings reloads the independently researched two-week calendar; the scan never waits for it. No automatic earnings exclusions. Coverage gaps and stale data are shown separately.</div></details></div><div class="scr-board" id="scr-cards"></div><div class="scr-results-head"><div><div class="scr-results-title">Opportunity board</div><div class="scr-results-sub" id="scr-results-sub"></div></div><div class="scr-results-tools"><label class="scr-sort">Sort<select id="scr-sort"><option value="OPP">Portfolio Opportunity</option><option value="SPXEFF">SPX $/1K after</option><option value="PNREFF">PNR $/1% after</option><option value="NET">Added Net</option><option value="SCORE">RiKi Score</option><option value="EST">Est Credit</option></select></label><div class="scr-seg"><button id="scr-view-ticker">Best per ticker</button><button id="scr-view-all">All contracts</button></div></div></div><div class="scr-table-wrap" id="scr-results"></div><div class="scr-excluded-panel" id="scr-excluded-panel"><div class="scr-excluded-title">Exclusions this scan</div><div class="scr-chip-row" id="scr-auto-excluded"></div></div><div class="scr-detail" id="scr-detail" style="display:block"></div><div class="scr-note">Standalone effective stress remains the worst modeled short-option loss across SPX +20%, SPX −20%, EPR up and EPR down. The sizing board models a target quantity against the selected account in the newest completed two-account snapshot. PNR $/1% and SPX $/1K use the same active-book efficiency definitions as PM Consumption and show current → after Suggested Add; PUT rows use SPX −20 and CALL rows use SPX +20. After hours these are planning estimates from timestamped snapshots and quotes. PNR is recalculated; EPR is unchanged. OI/volume remain informational only. Saved EPR values from the EPR Manager override the Yahoo proxy. The optional 30/40/50% EPR toolbox mode is a temporary scan assumption and never overwrites the saved registry.</div><div class="scroll-spacer"></div></div>';
   var s=rikiScreenLoadSettings_();rikiScreenApplySettings_(s);
   rikiScreenEl_('scr-scan').onclick=function(){rikiScreenStartScope_('MARKET');};
   rikiScreenEl_('scr-riki').onclick=function(){rikiScreenStartScope_('RIKI');};
@@ -5920,8 +5965,8 @@ function rikiScreenInit_(){var root=rikiScreenEl_('screen-content');if(!root||ro
   rikiScreenEl_('scr-view-ticker').onclick=function(){rikiScreenSetView_('TICKER');};
   rikiScreenEl_('scr-view-all').onclick=function(){rikiScreenSetView_('ALL');};
   rikiScreenEl_('scr-sort').onchange=function(){rikiScreenSetSort_(this.value);};
-  rikiScreenEl_('scr-exp').onchange=function(){rikiScreenToggleExpiryDate_();rikiScreenSaveSettings_(rikiScreenReadControls_());};
-  ['scr-side','scr-expdate','scr-minbid','scr-minotm','scr-maxotm','scr-maxbeta','scr-maxepr','scr-minstability','scr-minmcap','scr-eprmode','scr-minprice','scr-maxprice','scr-minvol','scr-minoi','scr-budget','scr-targethits','scr-mindte','scr-custom','scr-exlev','scr-stresssafe'].forEach(function(id){var el=rikiScreenEl_(id);if(el)el.onchange=function(){rikiScreenSaveSettings_(rikiScreenReadControls_());};});
+  rikiScreenEl_('scr-exp').onchange=function(){rikiScreenToggleExpiryDate_();rikiScreenSaveSettings_(rikiScreenReadControls_());rikiScreenErStatus_();};
+  ['scr-side','scr-expdate','scr-minbid','scr-minotm','scr-maxotm','scr-maxbeta','scr-maxepr','scr-minstability','scr-minmcap','scr-eprmode','scr-minprice','scr-maxprice','scr-minvol','scr-minoi','scr-budget','scr-targethits','scr-mindte','scr-custom','scr-exlev','scr-stresssafe'].forEach(function(id){var el=rikiScreenEl_(id);if(el)el.onchange=function(){rikiScreenSaveSettings_(rikiScreenReadControls_());rikiScreenErStatus_();};});
   rikiScreenEl_('scr-eprmode').onchange=function(){this.classList.toggle('scr-epr-preset-on',String(this.value||'AUTO')!=='AUTO');rikiScreenSaveSettings_(rikiScreenReadControls_());rikiScreenStatus_(String(this.value||'AUTO')==='AUTO'?'EPR toolbox off · saved EPR values then historical proxy are used.':'EPR toolbox '+this.value+'% active for this scan only · saved registry is unchanged.','good');};
   rikiScreenEl_('scr-exclude').onchange=function(){rikiScreenSaveSettings_(rikiScreenReadControls_());rikiScreenRenderManualExclusions_();};
   rikiScreenEl_('scr-epr-ticker').oninput=function(){this.value=String(this.value||'').toUpperCase().replace(/[^A-Z0-9.\-]/g,'');};
@@ -5930,7 +5975,7 @@ function rikiScreenInit_(){var root=rikiScreenEl_('screen-content');if(!root||ro
   rikiScreenLoadEprRegistry_().then(function(x){rikiScreenEprStatus_(Number(x.count||0)+' saved EPR entr'+(Number(x.count||0)===1?'y':'ies')+' loaded.');}).catch(function(e){rikiScreenEprStatus_('EPR registry unavailable: '+String(e&&e.message||e),'bad');});
   rikiScreenUpdatePmSnapshot_();rikiScreenRestore_();if(!RIKI_SCREEN_RESULTS.length){var ct=rikiScreenConfiguredTickers_();rikiScreenStatus_('Ready · '+ct.length+' RiKi tickers · PM overlay uses the latest completed Risk snapshot.');}
   root.setAttribute('data-ready','1');
-  rikiScreenLoadConfirmedEarnings_();
+  rikiScreenErMaybeRefresh_();
 }
 /* RIKI_INCOME_SCREENER_V1_9_DUAL_PM_INCREMENTAL_QTY_2026_09_26
  * Presentation and local what-if only. No order endpoints or new Schwab fetches.
@@ -5956,7 +6001,7 @@ function rikiScreenScheduleFreshnessBoundary_(){
 }
 document.addEventListener('visibilitychange',function(){
   if(RIKI_SCREEN_FRESHNESS_TIMER_V203){clearTimeout(RIKI_SCREEN_FRESHNESS_TIMER_V203);RIKI_SCREEN_FRESHNESS_TIMER_V203=null;}
-  if(document.visibilityState==='visible'&&RIKI_SCREEN_RESULTS.length)rikiScreenReapplyPortfolioOverlay_();
+  if(document.visibilityState==='visible'){rikiScreenErMaybeRefresh_();if(RIKI_SCREEN_RESULTS.length)rikiScreenReapplyPortfolioOverlay_();}
 });
 try { RIKI_SCREEN_SELECTED_ACCOUNT_V19=localStorage.getItem(RIKI_SCREEN_ACCOUNT_KEY_V19)||'';
   var v19s=JSON.parse(localStorage.getItem(RIKI_SCREEN_SIZING_KEY_V19)||'{}');

@@ -1602,7 +1602,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.60';
+var RIKI_APP_VERSION='V2.0.61';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -2821,6 +2821,25 @@ function rikiRenderPmCalibrationReminder_(host,d){
   el.innerHTML='<div class="riki-cal-copy"><div class="riki-cal-title">PM beta calibration due</div><div class="riki-cal-sub">'+escHtml(when)+' · upload a fresh TOS Position Statement CSV in Portfolio Risk when convenient.</div></div><button class="riki-pm-cal-close" type="button" title="Snooze this reminder for 7 days">×</button>';
   var b=el.querySelector('.riki-pm-cal-close');if(b)b.onclick=function(ev){ev.stopPropagation();rikiPmCalibrationDismiss_();};host.appendChild(el);
 }
+// Dashboard-only reconciliation: calendar-Friday grouping, actual owned expiries.
+function rikiDashboardOwnedWeeksV261_(d){
+ var out={};if(!Array.isArray(d.legacyOwnedPositions))return out;
+ d.legacyOwnedPositions.forEach(function(p){
+  var exp=String(p.expiry||''),dt=new Date(exp+'T12:00:00Z'),q=Number(p.openQty),a=String(p.account||p.accountLabel||'').replace(/^Account\s+/i,'A'),side=String(p.side||'').toUpperCase();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(exp)||!isFinite(+dt)||dt.toISOString().slice(0,10)!==exp||!(q>0)||!Number.isSafeInteger(q)||['A1','A2'].indexOf(a)<0||['CALL','PUT'].indexOf(side)<0)return;
+  dt.setUTCDate(dt.getUTCDate()+(5-dt.getUTCDay()+7)%7);var k=dt.toISOString().slice(0,10);
+  var w=out[k]||(out[k]={expiry:exp,A1:{c:0,p:0,credit:0,valid:true},A2:{c:0,p:0,credit:0,valid:true}});
+  if(exp>w.expiry)w.expiry=exp;var x=w[a];x[side==='CALL'?'c':'p']+=q;
+  var v=p.openingCreditRemaining;if(v===null||v===undefined||v===''||!isFinite(Number(v)))x.valid=false;else x.credit+=Number(v);
+ });return out;
+}
+function rikiDashboardWeekKeyV261_(v){
+ var m=String(v||'').match(/\d{4}-\d{2}-\d{2}/);if(!m)return '';var dt=new Date(m[0]+'T12:00:00Z');if(!isFinite(+dt))return '';
+ dt.setUTCDate(dt.getUTCDate()+(5-dt.getUTCDay()+7)%7);return dt.toISOString().slice(0,10);
+}
+function rikiDashboardFallbackV261_(w,a1,a2){
+ return !!w&&(w.A1.c!==a1.c||w.A1.p!==a1.p||w.A2.c!==a2.c||w.A2.p!==a2.p);
+}
 function renderDash(d){
 if(isChurnerMode()) { renderChurnerDash(d); return; }
 var dw=ge('dw');dw.innerHTML='';
@@ -2946,7 +2965,14 @@ el.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke
 dw.appendChild(el);
 }
 var dc=ge('dc');dc.innerHTML='';
-var rows=d.archRows||[];
+var rows=(d.archRows||[]).slice(),ownedWeeksV261=rikiDashboardOwnedWeeksV261_(d),rowWeeksV261={};
+rows.forEach(function(r){rowWeeksV261[rikiDashboardWeekKeyV261_(r[0])]=true;});
+var firstWeekV261=rikiDashboardWeekKeyV261_((rows.find(function(r){return String(r[0]).indexOf('THIS WEEK')>=0;})||[])[0]||d.v4LiveDateEt||d.v5DataRefreshAtEt);
+Object.keys(ownedWeeksV261).sort().forEach(function(k){
+ if(rowWeeksV261[k])return;
+ var n=firstWeekV261?(Date.parse(k)-Date.parse(firstWeekV261))/604800000:-1,labels=['THIS WEEK','NEXT WEEK','WEEK AFTER','+3 WEEKS'];
+ rows.push([ownedWeeksV261[k].expiry+(n>=0&&n<4&&Number.isInteger(n)?' ('+labels[n]+')':''),'','','','','','','','','','','ACTIVE']);
+});
 var gv=Object.values(d.goals||{});
 var g1=parseFloat(gv[0])||4000,g2=parseFloat(gv[1])||3000;
 var KEYS=['THIS WEEK','NEXT WEEK','WEEK AFTER','+3 WEEKS'],LBLS=['This Week','Next Week','Week After','+3 Weeks'];
@@ -3000,7 +3026,7 @@ openPos[key]=[fmtPC(row[3]),fmtPC(row[5]),fmtPC(row[7]),fmtPC(row[9])];
 var sorted=rows.slice().sort(function(a,b){
 var ia=KEYS.findIndex(function(l){return String(a[0]).toUpperCase().indexOf(l)>=0;});
 var ib=KEYS.findIndex(function(l){return String(b[0]).toUpperCase().indexOf(l)>=0;});
-return (ia<0?99:ia)-(ib<0?99:ib);
+return rikiDashboardWeekKeyV261_(a[0]).localeCompare(rikiDashboardWeekKeyV261_(b[0]))||((ia<0?99:ia)-(ib<0?99:ib));
 });
 var hedgeCosts = d.hedgeCosts || {};
 sorted.forEach(function(row){
@@ -3012,8 +3038,15 @@ var a1pc=(wi>=0&&openPos['Account 1'])?openPos['Account 1'][wi]:'';
 var a2pc=(wi>=0&&openPos['Account 2'])?openPos['Account 2'][wi]:'';
 var a1OpenContracts=openContractCount_(a1pc),a2OpenContracts=openContractCount_(a2pc);
 var openContractsTotal=a1OpenContracts+a2OpenContracts;
-if(openContractsTotal<=0)return;
 var a1Counts=displayPCCounts_(a1pc),a2Counts=displayPCCounts_(a2pc);
+var ow=ownedWeeksV261[rikiDashboardWeekKeyV261_(exp)];
+if(rikiDashboardFallbackV261_(ow,a1Counts,a2Counts)){
+ var card=document.createElement('div');card.className='wcard';
+ function ownLine(a,x){return '<div class="asect"><div class="alabel">'+a+'</div><div class="anums"><div class="aitem"><div class="anum-lbl">Banked</div><div class="anum-val mono">—</div></div><div class="aitem"><div class="anum-lbl">Open expiry credit</div><div class="anum-val mono">'+(x.valid?fmtS(x.credit):'—')+'</div><div style="font-size:10px;color:var(--text2)">'+x.c+'C/'+x.p+'P</div></div><div class="aitem"><div class="anum-lbl">Total</div><div class="anum-val mono">—</div></div></div></div>';}
+ card.innerHTML='<div class="whdr"><span class="wlabel">'+escHtml(lbl)+'</span><span class="wexp">'+escHtml(ow.expiry)+'</span></div>'+ownLine('Account 1',ow.A1)+ownLine('Account 2',ow.A2)+'<div class="wtot"><div class="grand-total-row"><div class="grand-total-title">Open expiry credit · '+(ow.A1.c+ow.A2.c)+'C/'+(ow.A1.p+ow.A2.p)+'P</div><div class="grand-quote-primary">'+(ow.A1.valid&&ow.A2.valid?fmtS(ow.A1.credit+ow.A2.credit):'—')+'</div></div><div style="font-size:11px;color:var(--gold);margin-top:8px">Weekly summary mismatch — showing owned positions only. Banked and total pending backend reconciliation.</div></div>';
+ dc.appendChild(card);return;
+}
+if(openContractsTotal<=0)return;
 var grandCalls=a1Counts.c+a2Counts.c,grandPuts=a1Counts.p+a2Counts.p;
 var grandSideExpiry=grandSideExpiry_(d,exp,grandCalls,grandPuts);
 var hc1 = hedgeCosts['Account 1:' + exp] || 0;

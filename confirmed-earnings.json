@@ -1,15 +1,17 @@
 {
   "schema": 1,
-  "checkedAt": "2026-12-14T01:10:00Z",
+  "checkedAt": "2026-12-16T17:37:19Z",
   "through": "2026-12-25",
-  "coverage": "partial",
+  "coverage": "complete",
+  "universeKey": "fnv1a32:7fade0f9",
   "events": [
     {
       "ticker": "ORCL",
       "date": "2026-12-14",
       "session": "AMC",
       "confirmed": true,
-      "source": "https://investor.oracle.com/investor-news/news-details/2026/Oracle-Sets-the-Date-for-its-Second-Quarter-Fiscal-Year-2027-Earnings-Announcement/default.aspx"
+      "source": "https://investor.oracle.com/investor-news/news-details/2026/Oracle-Sets-the-Date-for-its-Second-Quarter-Fiscal-Year-2027-Earnings-Announcement/",
+      "released": true
     },
     {
       "ticker": "MU",
@@ -25,7 +27,7 @@
       "releaseTimeEt": "16:15",
       "approximate": true,
       "confirmed": true,
-      "source": "https://investors.nike.com/news-events/press-releases/detail/580/nike-inc-announces-second-quarter-fiscal-2027-earnings-and-conference-call"
+      "source": "https://investors.nikeinc.com/investors/news-events-and-reports/investor-news/investor-news-details/2026/NIKE-Inc--Announces-Second-Quarter-Fiscal-2027-Earnings-and-Conference-Call/default.aspx"
     }
   ]
 }

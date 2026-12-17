@@ -99,15 +99,19 @@ cursor:pointer;-webkit-flex-shrink:0;flex-shrink:0;touch-action:manipulation;}
 @-webkit-keyframes logo-flash{0%,100%{opacity:1;filter:none;}40%{opacity:0.35;filter:drop-shadow(0 0 10px #00d4a6);}70%{opacity:1;filter:drop-shadow(0 0 14px #00d4a6);}}
 @keyframes logo-flash{0%,100%{opacity:1;filter:none;}40%{opacity:0.35;filter:drop-shadow(0 0 10px #00d4a6);}70%{opacity:1;filter:drop-shadow(0 0 14px #00d4a6);}}
 #wm.flash svg{-webkit-animation:logo-flash 0.55s ease-out;animation:logo-flash 0.55s ease-out;}
-/* V267: a lightweight refresh-only indicator; no modal or extra requests. */
-#wm.riki-refreshing svg.logo{animation:riki-refresh-pulse 1.45s ease-in-out infinite;}
-@keyframes riki-refresh-pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+/* V268: original RiKi double-arrow glow, as a noninteractive content watermark. */
 #riki-v267-refresh[hidden],#riki-v265-monitor[hidden]{display:none!important;}
 #riki-v267-refresh{flex-shrink:0;padding:0 14px 7px;background:var(--bg);}
-#riki-v267-refresh-label{display:block;font-size:10px;color:var(--text2);margin-bottom:5px;}
+#riki-v267-refresh-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;}
 #riki-v267-refresh-track{height:3px;overflow:hidden;border-radius:3px;background:rgba(128,128,128,.16);}
 #riki-v267-refresh-fill{height:100%;width:0;background:var(--green);border-radius:3px;transition:width .25s linear;}
-@media(prefers-reduced-motion:reduce){#wm.riki-refreshing svg.logo{animation:none;}#riki-v267-refresh-fill{transition:none;}}
+#riki-v268-watermark[hidden]{display:none!important;}
+#riki-v268-watermark{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(10,10,15,.15);pointer-events:none;}
+#riki-v268-watermark *{pointer-events:none;}
+#riki-v268-watermark svg{width:clamp(104px,16vmin,132px);height:clamp(104px,16vmin,132px);overflow:visible;filter:drop-shadow(0 0 16px rgba(40,215,173,.16));}
+#riki-v268-watermark .arc-i{animation:arc-inner 1.6s ease-in-out infinite;}
+#riki-v268-watermark .arc-o{animation:arc-outer 1.6s ease-in-out infinite;}
+@media(prefers-reduced-motion:reduce){#riki-v268-watermark .arc-i,#riki-v268-watermark .arc-o{animation:none;opacity:.8;filter:drop-shadow(0 0 6px #00b894);}#riki-v267-refresh-fill{transition:none;}}
 #content{-webkit-flex:1;flex:1;position:relative;overflow:hidden;background:var(--bg);}
 .pane{display:none;position:absolute;top:0;left:0;right:0;bottom:0;
 overflow-x:auto;overflow-y:scroll;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;background:var(--bg);}
@@ -1405,6 +1409,14 @@ body.churner-mode .pos-sort-btn.active.asc .pos-sort-caret::before,body.churner-
 </div>
 <div id="riki-v265-monitor" hidden role="status" style="padding:10px 14px;border-bottom:1px solid #a47838;font-size:12px;line-height:1.55;max-height:42vh;overflow:auto"></div>
 <div id="content">
+<div id="riki-v268-watermark" hidden aria-hidden="true">
+<svg viewBox="0 0 80 80" width="160" height="160" xmlns="http://www.w3.org/2000/svg">
+<g transform="rotate(60 40 40) translate(0 -7)">
+<path class="arc-o" d="M18,50 Q40,14 62,50" fill="none" stroke="#00d4a6" stroke-width="6.3" stroke-linecap="round"/>
+<path class="arc-i" d="M28,63 Q40,42 52,63" fill="none" stroke="#00d4a6" stroke-width="3.68" stroke-linecap="round"/>
+</g>
+</svg>
+</div>
 <div class="pane on" id="pd">
 <div id="dw"></div>
 <div id="dc"></div>
@@ -1616,7 +1628,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.67';
+var RIKI_APP_VERSION='V2.0.68';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -2159,8 +2171,8 @@ function rikiV267StartRefresh_(){
   if(RIKI_V267_REFRESH_HIDE!==null)clearTimeout(RIKI_V267_REFRESH_HIDE);
   RIKI_V267_REFRESH_HIDE=null;
   RIKI_V267_REFRESH_EXPECTED=rikiV267RefreshEstimate_();RIKI_V267_REFRESH_START=Date.now();
-  var p=ge('riki-v267-refresh'),wm=ge('wm');
-  if(p)p.hidden=false;if(wm)wm.classList.add('riki-refreshing');
+  var p=ge('riki-v267-refresh'),watermark=ge('riki-v268-watermark');
+  if(p)p.hidden=false;if(watermark)watermark.hidden=false;
   rikiV267UpdateRefresh_();RIKI_V267_REFRESH_TICK=setInterval(rikiV267UpdateRefresh_,250);
 }
 function rikiV267FinishRefresh_(updated){
@@ -2168,8 +2180,8 @@ function rikiV267FinishRefresh_(updated){
   var elapsed=Date.now()-RIKI_V267_REFRESH_START,epoch=RIKI_V267_REFRESH_EPOCH;
   RIKI_V267_REFRESH_START=0;
   if(RIKI_V267_REFRESH_TICK!==null){clearInterval(RIKI_V267_REFRESH_TICK);RIKI_V267_REFRESH_TICK=null;}
-  var p=ge('riki-v267-refresh'),wm=ge('wm'),fill=ge('riki-v267-refresh-fill'),label=ge('riki-v267-refresh-label');
-  if(wm)wm.classList.remove('riki-refreshing');
+  var p=ge('riki-v267-refresh'),watermark=ge('riki-v268-watermark'),fill=ge('riki-v267-refresh-fill'),label=ge('riki-v267-refresh-label');
+  if(watermark)watermark.hidden=true;
   if(updated){
     try{var a=rikiV267RefreshTimings_();if(elapsed>0&&elapsed<=180000){a.push(elapsed);localStorage.setItem('riki_v267_refresh_durations',JSON.stringify(a.slice(-5)));}}catch(e){}
     if(fill)fill.style.width='100%';if(label)label.textContent='Updated';

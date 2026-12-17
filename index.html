@@ -99,6 +99,15 @@ cursor:pointer;-webkit-flex-shrink:0;flex-shrink:0;touch-action:manipulation;}
 @-webkit-keyframes logo-flash{0%,100%{opacity:1;filter:none;}40%{opacity:0.35;filter:drop-shadow(0 0 10px #00d4a6);}70%{opacity:1;filter:drop-shadow(0 0 14px #00d4a6);}}
 @keyframes logo-flash{0%,100%{opacity:1;filter:none;}40%{opacity:0.35;filter:drop-shadow(0 0 10px #00d4a6);}70%{opacity:1;filter:drop-shadow(0 0 14px #00d4a6);}}
 #wm.flash svg{-webkit-animation:logo-flash 0.55s ease-out;animation:logo-flash 0.55s ease-out;}
+/* V267: a lightweight refresh-only indicator; no modal or extra requests. */
+#wm.riki-refreshing svg.logo{animation:riki-refresh-pulse 1.45s ease-in-out infinite;}
+@keyframes riki-refresh-pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+#riki-v267-refresh[hidden],#riki-v265-monitor[hidden]{display:none!important;}
+#riki-v267-refresh{flex-shrink:0;padding:0 14px 7px;background:var(--bg);}
+#riki-v267-refresh-label{display:block;font-size:10px;color:var(--text2);margin-bottom:5px;}
+#riki-v267-refresh-track{height:3px;overflow:hidden;border-radius:3px;background:rgba(128,128,128,.16);}
+#riki-v267-refresh-fill{height:100%;width:0;background:var(--green);border-radius:3px;transition:width .25s linear;}
+@media(prefers-reduced-motion:reduce){#wm.riki-refreshing svg.logo{animation:none;}#riki-v267-refresh-fill{transition:none;}}
 #content{-webkit-flex:1;flex:1;position:relative;overflow:hidden;background:var(--bg);}
 .pane{display:none;position:absolute;top:0;left:0;right:0;bottom:0;
 overflow-x:auto;overflow-y:scroll;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;background:var(--bg);}
@@ -1390,6 +1399,10 @@ body.churner-mode .pos-sort-btn.active.asc .pos-sort-caret::before,body.churner-
 </div>
 </div>
 </div>
+<div id="riki-v267-refresh" hidden role="status" aria-live="polite">
+<span id="riki-v267-refresh-label">Refreshing…</span>
+<div id="riki-v267-refresh-track" aria-hidden="true"><div id="riki-v267-refresh-fill"></div></div>
+</div>
 <div id="riki-v265-monitor" hidden role="status" style="padding:10px 14px;border-bottom:1px solid #a47838;font-size:12px;line-height:1.55;max-height:42vh;overflow:auto"></div>
 <div id="content">
 <div class="pane on" id="pd">
@@ -1603,7 +1616,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.66';
+var RIKI_APP_VERSION='V2.0.67';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -2120,6 +2133,50 @@ setTimeout(function(){ wm.classList.remove('flash'); }, 600);
 }
 // V2.0.65: presentation-only resilience. Never replace certified ledger fields,
 // never stamp an accounting snapshot with a broker-monitoring timestamp.
+// V2.0.67: estimated visual progress from local successful refresh timings.
+// The backend does not expose intermediate steps. Never imply measured progress.
+var RIKI_V267_REFRESH_START=0,RIKI_V267_REFRESH_TICK=null,RIKI_V267_REFRESH_HIDE=null;
+var RIKI_V267_REFRESH_EPOCH=0,RIKI_V267_REFRESH_EXPECTED=30000;
+var RIKI_V267_MONITOR_EXPANDED=false;
+function rikiV267RefreshTimings_(){
+  try{var a=JSON.parse(localStorage.getItem('riki_v267_refresh_durations')||'[]');return Array.isArray(a)?a.filter(function(n){return typeof n==='number'&&isFinite(n)&&n>0&&n<=180000;}).slice(-5):[];}catch(e){return [];}
+}
+function rikiV267RefreshEstimate_(){
+  var a=rikiV267RefreshTimings_().sort(function(x,y){return x-y;});
+  return a.length?Math.max(8000,Math.min(180000,a[Math.floor(a.length/2)])):30000;
+}
+function rikiV267UpdateRefresh_(){
+  if(!RIKI_V267_REFRESH_START)return;
+  var elapsed=Math.max(0,Date.now()-RIKI_V267_REFRESH_START),fill=ge('riki-v267-refresh-fill'),label=ge('riki-v267-refresh-label');
+  // Cap below completion: only a confirmed update completes the bar.
+  if(fill)fill.style.width=Math.min(92,4+88*elapsed/RIKI_V267_REFRESH_EXPECTED)+'%';
+  var next=elapsed>=RIKI_V267_REFRESH_EXPECTED?'Still refreshing…':'Refreshing…';
+  if(label&&label.textContent!==next)label.textContent=next;
+}
+function rikiV267StartRefresh_(){
+  RIKI_V267_REFRESH_EPOCH++;
+  if(RIKI_V267_REFRESH_TICK!==null)clearInterval(RIKI_V267_REFRESH_TICK);
+  if(RIKI_V267_REFRESH_HIDE!==null)clearTimeout(RIKI_V267_REFRESH_HIDE);
+  RIKI_V267_REFRESH_HIDE=null;
+  RIKI_V267_REFRESH_EXPECTED=rikiV267RefreshEstimate_();RIKI_V267_REFRESH_START=Date.now();
+  var p=ge('riki-v267-refresh'),wm=ge('wm');
+  if(p)p.hidden=false;if(wm)wm.classList.add('riki-refreshing');
+  rikiV267UpdateRefresh_();RIKI_V267_REFRESH_TICK=setInterval(rikiV267UpdateRefresh_,250);
+}
+function rikiV267FinishRefresh_(updated){
+  if(!RIKI_V267_REFRESH_START)return;
+  var elapsed=Date.now()-RIKI_V267_REFRESH_START,epoch=RIKI_V267_REFRESH_EPOCH;
+  RIKI_V267_REFRESH_START=0;
+  if(RIKI_V267_REFRESH_TICK!==null){clearInterval(RIKI_V267_REFRESH_TICK);RIKI_V267_REFRESH_TICK=null;}
+  var p=ge('riki-v267-refresh'),wm=ge('wm'),fill=ge('riki-v267-refresh-fill'),label=ge('riki-v267-refresh-label');
+  if(wm)wm.classList.remove('riki-refreshing');
+  if(updated){
+    try{var a=rikiV267RefreshTimings_();if(elapsed>0&&elapsed<=180000){a.push(elapsed);localStorage.setItem('riki_v267_refresh_durations',JSON.stringify(a.slice(-5)));}}catch(e){}
+    if(fill)fill.style.width='100%';if(label)label.textContent='Updated';
+    RIKI_V267_REFRESH_HIDE=setTimeout(function(){if(epoch===RIKI_V267_REFRESH_EPOCH){if(p)p.hidden=true;RIKI_V267_REFRESH_HIDE=null;}},400);
+  }else{if(p)p.hidden=true;if(fill)fill.style.width='0%';}
+}
+function rikiV267HideMonitoringDetails_(){RIKI_V267_MONITOR_EXPANDED=false;rikiV265RenderMonitoring_();}
 var RIKI_V265_MONITOR=null,RIKI_V265_MONITOR_REASON='',RIKI_V265_MONITOR_ERROR='',RIKI_V265_MONITOR_BUSY=false;
 var RIKI_V265_STATUS_BUSY=false,RIKI_V265_STATUS_LAST=0,RIKI_V265_NOTICE_STARTED=0,RIKI_V265_ACCOUNTING_BUSY=false;
 var RIKI_V265_MONITOR_LAST=0,RIKI_V265_MONITOR_OFFLINE=false,RIKI_V265_CHURNER_VISIBLE=false;
@@ -2139,12 +2196,12 @@ function rikiV265ApplyWorkspace_(d){
 }
 function rikiV265RenderMonitoring_(){
   var panel=ge('riki-v265-monitor');if(!panel)return;
-  var active=!!(RIKI_V265_MONITOR_REASON||RIKI_V265_MONITOR_BUSY||RIKI_V265_ACCOUNTING_BUSY);
-  panel.hidden=!active;if(!active)return;
+  var active=!!RIKI_V265_MONITOR_REASON;
+  panel.hidden=!active;if(!active){panel.innerHTML='';RIKI_V267_MONITOR_EXPANDED=false;return;}
   var m=RIKI_V265_MONITOR,age=m?Date.now()-Number(m.positionsMs||0):Infinity;
   var live=!!(m&&age>=0&&age<=5*60*1000&&!RIKI_V265_MONITOR_OFFLINE);
   var ledger=DATA&&(DATA.v5DataRefreshAtEt||DATA.generatedAtEt||DATA.updated)||'No saved ledger';
-  var html='<div style="font-weight:650;color:#d9a24a">'+(RIKI_V265_MONITOR_REASON?'Monitoring mode': 'Accounting refresh running')+'</div>';
+  var html='<div style="font-weight:650;color:#d9a24a">'+'Accounting needs attention'+'</div>';
   if(RIKI_V265_MONITOR_REASON)html+='<div>'+escHtml(RIKI_V265_MONITOR_REASON)+'</div>';
   html+='<div style="opacity:.8">Exact income, YTD and audit remain as of '+escHtml(ledger)+'. No estimates are written to accounting.</div>';
   if(RIKI_V265_MONITOR_BUSY)html+='<div>Checking both Main accounts…</div>';
@@ -2152,11 +2209,14 @@ function rikiV265RenderMonitoring_(){
   if(m){
     html+='<div style="font-weight:600;margin-top:8px">'+(live?'Broker positions (read-only)':'Last broker snapshot · STALE / OFFLINE')+' · '+escHtml(m.positionsAtEt)+' ET</div>';
     var e=m.estimate||{},funds=m.accountBuyingPower||{};
+    if(RIKI_V267_MONITOR_EXPANDED){
     html+='<div>'+escHtml(String(e.contracts||0))+' short option contracts · '+(e.unknownRows?'partial ':'')+'estimated gross opening credit '+rikiV265Money_(e.knownGross)+'</div>';
     html+='<div style="opacity:.8">All broker shorts, including covered calls and other strategies. Assumes 100-share standard contracts; excludes unavailable prices/adjusted contracts. Not net income, weekly gain, or trade-sizing advice.'+(e.unknownRows?' '+Number(e.unknownRows)+' unpriced line(s).':'')+'</div>';
     (funds.accounts||[]).forEach(function(a){html+='<div>'+escHtml(a.account)+' · available funds '+rikiV265Money_(a.availableFunds)+'</div>';});
+    }
     if(m.pmRisk&&m.riskStatus!=='UNAVAILABLE'&&m.riskStatus!=='PENDING'){
       html+='<div style="margin-top:6px;font-weight:600">'+(live?'PM model estimate':'Last PM estimate · STALE')+' · '+escHtml(m.pmRisk.capturedAtEt||m.positionsAtEt)+' ET · '+(m.riskStatus==='VERIFIED'?'beta verified':'provisional beta')+'</div>';
+      if(RIKI_V267_MONITOR_EXPANDED){
       (m.pmRisk.accounts||[]).forEach(function(a){
         var stress=(a.stress||{}).dn20;
         html+='<div>'+escHtml(a.account)+' · SPX −20% modeled loss '+rikiV265Money_(stress&&stress.loss)+' · Uniform −20% '+rikiV265Money_(a.uniformDown20&&a.uniformDown20.loss)+'</div>';
@@ -2168,13 +2228,18 @@ function rikiV265RenderMonitoring_(){
         m.pmRisk.rows.forEach(function(r){html+='<div>'+escHtml(r.ticker)+' · '+escHtml(r.account)+' · put '+pct(r.downPnr)+' / '+pct(r.downEpr)+' · call '+pct(r.upPnr)+' / '+pct(r.upEpr)+'</div>';});
         html+='</details>';
       }
+      }
     }else html+='<div style="color:#d9a24a">'+(m.riskStatus==='PENDING'?'PM risk model updating independently…':'PM risk unavailable or incomplete. Do not use older risk as current.')+'</div>';
+    if(RIKI_V267_MONITOR_EXPANDED){
     var by={};(e.rows||[]).forEach(function(r){var key=r.ticker+' · '+r.account+' · '+(r.expiry||'unknown expiry'),v=by[key]||(by[key]={qty:0,gross:0,unknown:0});v.qty+=Number(r.quantity||0);if(r.knownGross===null)v.unknown++;else v.gross+=Number(r.knownGross||0);});
     html+='<details style="margin-top:8px"><summary>Open shorts by ticker and expiration</summary>';
     Object.keys(by).sort().forEach(function(k){var v=by[k];html+='<div style="padding:3px 0">'+escHtml(k)+' · '+v.qty+' contracts · '+(v.unknown?'partial ':'')+rikiV265Money_(v.gross)+'</div>';});
     html+='</details>';
+    }
   }else if(RIKI_V265_MONITOR_REASON)html+='<div>No verified live broker response. The last saved dashboard may be stale; use Schwab to confirm current positions and risk.</div>';
-  html+='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button class="abtn" id="riki-v265-continue" onclick="rikiV265StartMonitoring_(\'\',true)" '+(RIKI_V265_MONITOR_BUSY?'disabled':'')+'>Continue in Monitoring Mode</button><button class="abtn" onclick="doRefresh(true)" '+(RIKI_V265_ACCOUNTING_BUSY?'disabled':'')+'>Reconcile accounting</button></div>';
+  html+='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">';
+  html+=RIKI_V267_MONITOR_EXPANDED?'<button class="abtn" onclick="rikiV267HideMonitoringDetails_()">Hide monitoring details</button>':'<button class="abtn" id="riki-v265-continue" onclick="rikiV265StartMonitoring_(\'\',true)">Continue in Monitoring Mode</button>';
+  html+='<button class="abtn" onclick="doRefresh(true)" '+(RIKI_V265_ACCOUNTING_BUSY?'disabled':'')+'>Reconcile accounting</button></div>';
   panel.innerHTML=html;
 }
 function rikiV265RememberMonitoring_(){
@@ -2185,6 +2250,7 @@ function rikiV265RememberMonitoring_(){
 }
 function rikiV265StartMonitoring_(reason,manual){
   var first=!RIKI_V265_MONITOR_REASON;
+  if(manual)RIKI_V267_MONITOR_EXPANDED=true;
   if(reason)RIKI_V265_MONITOR_REASON=reason;
   if(!RIKI_V265_MONITOR_REASON)RIKI_V265_MONITOR_REASON='Read-only monitoring requested; exact accounting remains separate.';
   rikiV265RenderMonitoring_();
@@ -2253,11 +2319,10 @@ var legacyMode=String((DATA&&DATA.legacyEngineControl&&DATA.legacyEngineControl.
 if(RIKI_V265_ACCOUNTING_BUSY){toast('Accounting refresh already running',2500);return;}
 RIKI_V265_ACCOUNTING_BUSY=true;
 if(isChurnerMode())showOverlay();
-else rikiV265RenderMonitoring_();
-var slowTimer=null;
+else{rikiV265RenderMonitoring_();rikiV267StartRefresh_();}
 var refreshStartedMs=Date.now(),startingFreshMs=rikiDataFreshnessMs_(DATA),finished=false,pollTimer=null,watchdogTimer=null;
-function finishUi_(){
-RIKI_V265_ACCOUNTING_BUSY=false;if(slowTimer)clearTimeout(slowTimer);
+function finishUi_(updated){
+RIKI_V265_ACCOUNTING_BUSY=false;rikiV267FinishRefresh_(updated===true);
 rikiV265RenderMonitoring_();
 if(pollTimer){clearInterval(pollTimer);pollTimer=null;}
 if(watchdogTimer){clearTimeout(watchdogTimer);watchdogTimer=null;}
@@ -2267,7 +2332,7 @@ function finishSuccess_(fresh,source){
 if(finished)return;
 if(fresh&&fresh.tokenExpired){finished=true;finishUi_();showTokenExpired();return;}
 if(!fresh||fresh.success===false){finishFailure_(new Error((fresh&&fresh.error)||'unknown'));return;}
-finished=true;finishUi_();
+finished=true;finishUi_(!fresh.staleData&&!fresh.v4Degraded&&!fresh.v5Degraded&&!fresh.accountingPending&&rikiDataFreshnessMs_(fresh)>startingFreshMs);
 RIKI_MANUAL_BACKEND_FAILURE_AT_MS=0;rikiHideGoogleRepairBanner_();
 CHURNER_LOAD_CACHE={};
 rikiRenderFreshData_(fresh,true);
@@ -2299,7 +2364,8 @@ var incomingFreshMs=rikiDataFreshnessMs_(fresh);
 if(incomingFreshMs&&incomingFreshMs>startingFreshMs)finishSuccess_(fresh,'static');
 }).catch(function(){});
 }
-slowTimer=setTimeout(function(){if(!finished&&!isChurnerMode())rikiV265StartMonitoring_('Accounting is taking longer than expected; monitoring is separate.',false);},25000);
+// Slow refresh alone is not an accounting failure; the progress label handles the wait.
+// Only a real error, verified backend notice, explicit request or watchdog enables fallback.
 pollTimer=setInterval(checkPublishedSnapshot_,RIKI_MANUAL_REFRESH_POLL_MS);
 setTimeout(checkPublishedSnapshot_,700);
 watchdogTimer=setTimeout(function(){

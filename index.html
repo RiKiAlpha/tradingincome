@@ -1603,7 +1603,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.65';
+var RIKI_APP_VERSION='V2.0.66';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -3856,15 +3856,41 @@ function rikiPmProvisionalReadyV263_(risk){
   var b=(risk&&risk.betaRuntime)||{};
   return !!(risk&&risk.version==='RIKI_PM_RISK_PROVISIONAL_V263'&&!risk.error&&!(risk.publishCheck&&risk.publishCheck.success===false)&&risk.localModel&&Array.isArray(risk.accounts)&&risk.accounts.length&&Array.isArray(risk.rows)&&b.serverComputed===true&&b.authoritative===false&&b.provisional===true&&b.verified===false&&b.tradeSizingAllowed===false&&Number(b.yahooFallback)>0&&(!window.rikiPmBetaIntegrity_||window.rikiPmBetaIntegrity_(risk).ok));
 }
+// V2.0.66: Travel Mode permits the existing backend-verified TOS IBIT
+// calibration regardless of its age. No beta changes, omissions, or new
+// backend permissions. A missing/invalid beta or incomplete model stays blocked.
+function rikiPmAgedIbitV266_(risk){
+  var b=(risk&&risk.betaRuntime)||{},issues=Array.isArray(b.issues)?b.issues:[];
+  return issues.filter(function(x){return x&&x.ticker==='IBIT'&&Number(x.age)>10;});
+}
+function rikiPmTravelIbitExceptionV266_(risk){
+  if(typeof rikiTravelOn_!=='function'||!rikiTravelOn_()||!risk||risk.error||
+     !/^RIKI_PM_RISK_LAB_V4_/.test(String(risk.version||''))||
+     !risk.localModel||!Array.isArray(risk.accounts)||risk.accounts.length!==2||
+     !Array.isArray(risk.rows)||risk.publishCheck&&risk.publishCheck.success===false)return false;
+  var b=risk.betaRuntime||{},aged=rikiPmAgedIbitV266_(risk);
+  if(b.authoritative!==true||b.verified!==true||b.serverComputed!==true||
+     b.provisional!==false||Number(b.yahooFallback)!==0||b.tradeSizingAllowed!==false||
+     rikiPmProvisionalBetaV263_(risk)||!aged.length)return false;
+  if((b.issues||[]).some(function(x){return !x||x.provisional===true||String(x.severity||'').toLowerCase()==='red';}))return false;
+  var value=Number(aged[0].beta);
+  if(!(value>0.02&&value<=20)||aged.some(function(x){return x.source!=='TOS_AGED_OVERRIDE'||!Number.isFinite(Number(x.age))||!Number.isFinite(Number(x.beta))||Math.abs(Number(x.beta)-value)>0.000001;}))return false;
+  var rows=risk.rows.filter(function(r){return r&&r.ticker==='IBIT';});
+  if(!rows.length||rows.some(function(r){return r.valid===false||r.betaSource!=='TOS_AGED_OVERRIDE'||!Number.isFinite(Number(r.beta))||Math.abs(Number(r.beta)-value)>0.000001;}))return false;
+  if(typeof window==='undefined'||typeof window.rikiPmBetaIntegrity_!=='function'||!window.rikiPmBetaIntegrity_(risk).ok)return false;
+  return true;
+}
 function rikiPmSizingBlockedV263_(risk){
   var b=(risk&&risk.betaRuntime)||{};
-  return rikiPmProvisionalBetaV263_(risk)||b.tradeSizingAllowed===false||(b.issues||[]).some(function(x){return x&&x.ticker==='IBIT'&&Number(x.age)>10;});
+  if(rikiPmProvisionalBetaV263_(risk))return true;
+  return (b.tradeSizingAllowed===false||rikiPmAgedIbitV266_(risk).length>0)&&!rikiPmTravelIbitExceptionV266_(risk);
 }
-function rikiTravelOn_(){try{var p=JSON.parse(localStorage.getItem(RIKI_TRAVEL_PREF)||'null');return !!(p&&p.on&&p.until>Date.now());}catch(e){return false;}}
+function rikiTravelUntilV266_(){try{var p=JSON.parse(localStorage.getItem(RIKI_TRAVEL_PREF)||'null');return p&&p.on&&Number(p.until)>Date.now()?Number(p.until):0;}catch(e){return 0;}}
+function rikiTravelOn_(){return rikiTravelUntilV266_()>0;}
 function rikiTravelSet_(days){try{if(!days)localStorage.removeItem(RIKI_TRAVEL_PREF);else localStorage.setItem(RIKI_TRAVEL_PREF,JSON.stringify({on:true,until:Date.now()+days*86400000}));return true;}catch(e){return false;}}
 function rikiTravelRemember_(r){
   if(!r||!r.localModel||!r.accounts||!r.accounts.length||r.error||
-  !r.betaRuntime||r.betaRuntime.authoritative!==true||rikiPmSizingBlockedV263_(r)||
+  !r.betaRuntime||r.betaRuntime.authoritative!==true||rikiPmSizingBlockedV263_(r)||rikiPmAgedIbitV266_(r).length||
   (r.publishCheck&&r.publishCheck.success===false)||
   (window.rikiPmBetaIntegrity_&&!window.rikiPmBetaIntegrity_(r).ok))return;
   var ms=Number(r.capturedMs||0);if(!(ms>0)||ms>Date.now()+60000)return;
@@ -3874,7 +3900,7 @@ function rikiTravelReferenceHtml_(){
   if(!rikiTravelOn_())return'';
   var ref=null,age=0;
   try{var x=JSON.parse(localStorage.getItem(RIKI_TRAVEL_SNAP)||'null');age=Date.now()-Number(x&&x.ms||0);
-  if(x&&age>=0&&age<=5*86400000&&x.risk&&x.risk.betaRuntime&&x.risk.betaRuntime.authoritative===true&&!rikiPmSizingBlockedV263_(x.risk))ref=x.risk;}catch(e){}
+  if(x&&age>=0&&age<=5*86400000&&x.risk&&x.risk.betaRuntime&&x.risk.betaRuntime.authoritative===true&&!rikiPmSizingBlockedV263_(x.risk)&&!rikiPmAgedIbitV266_(x.risk).length)ref=x.risk;}catch(e){}
   if(!ref)return'<div style="margin:12px 16px;padding:13px;border:1px solid #b98b3a;border-radius:12px"><strong>Travel Mode · no recent verified reference</strong><div class="ssub">Current PM model is blocked. Use Schwab/TOS directly.</div></div>';
   function cash(n){return n!=null&&isFinite(Number(n))?'$'+Math.round(Number(n)).toLocaleString('en-US'):'Unavailable';}
   var html='<div role="note" style="margin:12px 16px;padding:14px;border:2px solid #b98b3a;border-radius:12px"><strong style="color:#efbf6a">HISTORICAL PM REFERENCE — NOT CURRENT RISK</strong><div class="ssub">'+escHtml(String(ref.capturedAtEt||'unknown'))+' ET · '+Math.round(age/3600000)+' hours old. Positions and prices may differ. Do not use to authorize new trades or estimate present headroom.</div>';
@@ -3884,12 +3910,12 @@ function rikiTravelReferenceHtml_(){
 function rikiTravelLiveHtml_(r){
   if(!rikiTravelOn_())return'';
   var notes=((r.betaRuntime||{}).issues||[]).map(function(x){return escHtml(String(x.ticker||''))+' · '+escHtml(String(x.reason||''))+(x.age!=null?' ('+Number(x.age)+' trading days)':'');}).join(' | ');
-  return '<div style="margin:12px 16px;padding:12px;border:1px solid #b98b3a;border-radius:12px"><strong style="color:#efbf6a">Travel Mode ON · '+(rikiPmProvisionalBetaV263_(r)?'provisional live estimate':'live verified backend risk')+'</strong><div class="ssub">'+(notes||'No beta warnings')+'. Current risk rules unchanged.</div></div>';
+  return '<div style="margin:12px 16px;padding:12px;border:1px solid #b98b3a;border-radius:12px"><strong style="color:#efbf6a">Travel Mode ON · '+((rikiPmProvisionalBetaV263_(r)||rikiPmTravelIbitExceptionV266_(r))?'provisional live estimate':'live verified backend risk')+'</strong><div class="ssub">'+(notes||'No beta warnings')+'. '+(rikiPmTravelIbitExceptionV266_(r)?'Aged IBIT TOS beta retained in full risk calculations. Screener quantities are estimates, not verified current headroom.':'Current risk rules unchanged.')+'</div></div>';
 }
 function rikiTravelControls_(d){
   var c=document.createElement('div'),on=rikiTravelOn_();c.className='scard';
-  c.innerHTML='<div class="srow"><div><div class="slbl">Travel Mode · PM monitoring</div><div class="ssub">On backend beta errors, show a dated last-verified risk reference, never current headroom. Does not bypass GAS validation.</div><div class="ssub">'+(on?'ON · automatic expiry · current browser only':'OFF')+'</div></div><button class="abtn" id="riki-travel-toggle">'+(on?'Disable':'Enable')+'</button></div><div class="srow"><label class="ssub">Auto-off after</label><select id="riki-travel-days" style="background:var(--bg3);color:var(--text);padding:8px;border-radius:8px"><option value="1">1 day</option><option value="3">3 days</option><option value="5" selected>5 days</option></select></div>';
-  c.querySelector('#riki-travel-toggle').onclick=function(){var days=on?0:Number(c.querySelector('#riki-travel-days').value||5);if(!rikiTravelSet_(days)){toast('Cannot save Travel Mode',3000);return;}if(days&&window.DATA)rikiTravelRemember_(DATA.pmRisk);renderSettings(window.DATA||d||{});toast(days?'Travel Mode ON':'Travel Mode OFF',3000);};
+  c.innerHTML='<div class="srow"><div><div class="slbl">Travel Mode · PM monitoring</div><div class="ssub">Aged, verified IBIT TOS beta can be used for provisional local sizing in Travel Mode. Other beta and risk safeguards stay active.</div><div class="ssub">'+(on?'ON · automatic expiry · current browser only':'OFF')+'</div></div><button class="abtn" id="riki-travel-toggle">'+(on?'Disable':'Enable')+'</button></div><div class="srow"><label class="ssub">Auto-off after</label><select id="riki-travel-days" style="background:var(--bg3);color:var(--text);padding:8px;border-radius:8px"><option value="1">1 day</option><option value="3">3 days</option><option value="5" selected>5 days</option></select></div>';
+  c.querySelector('#riki-travel-toggle').onclick=function(){var days=on?0:Number(c.querySelector('#riki-travel-days').value||5);if(!rikiTravelSet_(days)){toast('Cannot save Travel Mode',3000);return;}if(days&&window.DATA)rikiTravelRemember_(DATA.pmRisk);renderSettings(window.DATA||d||{});if(typeof rikiScreenTravelPolicyChangedV266_==='function')rikiScreenTravelPolicyChangedV266_();toast(days?'Travel Mode ON':'Travel Mode OFF',3000);};
   return c;
 }
 // V2.0.57 — order-number-only covered-call registration, Legacy only.
@@ -6002,7 +6028,7 @@ function rikiScreenPmContext_(){
   // An aged but provenance-verified IBIT override may support read-only
   // provisional Risk Lab viewing. Never use it to approve a new STO.
   var liveBetaIssues=(((latest||{}).betaRuntime||{}).issues||[]);
-  if(liveBetaIssues.some(function(x){
+  if(!rikiPmTravelIbitExceptionV266_(latest)&&liveBetaIssues.some(function(x){
     return String(x&&x.ticker||'').toUpperCase()==='IBIT'&&Number(x.age)>10;
   }))return{ready:false,reason:'PM sizing disabled: IBIT beta override is more than 10 trading days old. Risk Lab figures may be provisional.'};
   if(latest&&window.rikiPmBetaIntegrity_&&!window.rikiPmBetaIntegrity_(latest).ok)return{ready:false,reason:'PM RISK BLOCKED · invalid beta in current authoritative snapshot. Verify Schwab/TOS; fix source and refresh Risk.'};
@@ -6075,6 +6101,11 @@ function rikiScreenReapplyPortfolioOverlay_(){
 function rikiScreenUpdateCalibrationStamp_(){var el=rikiScreenEl_('scr-cal-stamp');if(!el)return;var info=typeof rikiPmCalibrationInfo_==='function'?rikiPmCalibrationInfo_({pmRisk:rikiScreenCurrentPmRisk_()}):null;if(!info||!info.storedAtEt){el.className='scr-cal-stamp due';el.innerHTML='<strong>PM calibration:</strong> not uploaded';return;}var days=info.ageDays==null?'':(' · '+Math.floor(info.ageDays)+'d old');el.className='scr-cal-stamp'+(info.due?' due':'');el.innerHTML='<strong>PM calibration:</strong> '+rikiScreenEscape_(info.storedAtEt)+' ET'+days;}
 function rikiScreenUpdatePmSnapshot_(){
   rikiScreenUpdateCalibrationStamp_();var el=rikiScreenEl_('scr-pm-snapshot');if(!el)return;var c=rikiScreenPmContext_();if(!c.ready){el.className='scr-pm-snapshot bad';el.innerHTML='<span class="scr-pm-pill bad">PM OFFLINE</span><span>'+rikiScreenEscape_(c.reason||'Portfolio snapshot unavailable')+'. Scan still works with standalone ranking.</span>';return;}
+  if(c.travelIbitProvisional){
+    var ibit=rikiPmAgedIbitV266_(c.risk)[0];
+    el.className='scr-pm-snapshot warn';el.title='Aged verified TOS calibration retained; all IBIT positions are included in the modeled risk.';
+    el.innerHTML='<span class="scr-pm-pill tight">PM ESTIMATE · TRAVEL</span><span><b>IBIT TOS beta '+Number(ibit.beta).toFixed(4)+' · '+Number(ibit.age)+' trading days old.</b> '+rikiScreenEscape_(c.accountName)+' · '+rikiScreenEscape_(c.capturedAtEt)+' ET. Portfolio sizing is provisional, not verified current headroom.</span>';return;
+  }
   var closed=rikiRegularMarketClosed_(),mins=c.ageMs==null?null:Math.floor(c.ageMs/60000),age=closed?'snapshot '+(c.capturedAtEt||'unknown')+' ET':mins==null?'age unknown':mins+'m old',tone=c.stale?'warn':closed?'warn':'good',tip='Snapshot '+(c.capturedAtEt||'unknown')+' ET · model '+(c.modelMatch||'canonical')+' · PUTs use SPX −20%; CALLs use SPX +20%. PNR is recalculated after exactly 1 additional short contract. Local calculation; no Schwab call.';el.className='scr-pm-snapshot '+tone;el.title=tip;el.innerHTML='<span class="scr-pm-pill '+(c.stale?'tight':closed?'tight':'good')+'">PM QTY</span><span><b>'+rikiScreenEscape_(c.accountName)+'</b> · '+rikiScreenEscape_(age)+(closed?' · <b class="scr-warn">Market closed · planning values</b>':c.stale?' · <b class="scr-warn">STALE</b>':'')+'</span>';
 }
 function rikiScreenAnchors_(){return Object.keys(rikiScreenRiskMap_()).sort();}
@@ -6242,7 +6273,7 @@ function rikiScreenRender_(rows){
   var host=rikiScreenEl_('scr-results'),sub=rikiScreenEl_('scr-results-sub');if(!host)return;rikiScreenUpdatePmSnapshot_();rikiScreenRenderCards_(rows||[]);rikiScreenErStatus_();var display=rikiScreenRowsForView_(rows||[]);
   if(sub){var scanMs=Math.max(0,...(rows||[]).map(function(r){return Number(r.marketScanMs)||0;}));sub.textContent=(rikiScreenUniqueBest_(rikiScreenSortRows_(rows||[],'SCORE')).length)+' tickers · '+(rows||[]).length+' contracts · '+(RIKI_SCREEN_VIEW==='TICKER'?'one contract per ticker':'all contracts')+' · sorted by '+(RIKI_SCREEN_SORT==='OPP'?'portfolio opportunity':RIKI_SCREEN_SORT==='SPXEFF'?'SPX $/1K after':RIKI_SCREEN_SORT==='PNREFF'?'PNR $/1% after':RIKI_SCREEN_SORT==='EST'?'estimated credit':RIKI_SCREEN_SORT==='NET'?'added net':'RiKi score')+(scanMs?' · scanned '+rikiEtTime_(scanMs):'')+(rikiRegularMarketClosed_()?' · MARKET CLOSED · planning quotes':'');}
   if(!display.length){host.innerHTML='<div class="scr-empty">No contracts passed the current filters.</div>';return;}
-  var html='<table class="scr-table"><thead><tr><th>#</th><th>Ticker</th><th>Strike</th><th>OTM</th><th>Bid</th><th>Ask</th><th>Est</th><th>Stability</th><th>EPR</th><th>Suggested Add</th><th>Added Net</th><th title="Share of the tightest remaining RiKi capacity consumed at the proposed quantity">Headroom used</th><th title="Same PNR capacity-efficiency metric as PM Consumption. Shows current active basket → after Suggested Add.">PNR $/1%</th><th title="Same active-book SPX ±20 net-credit per $1,000 marginal-risk metric as PM Consumption. PUTs use SPX −20; CALLs use SPX +20. Shows current → after Suggested Add.">SPX $/1K</th><th>Opportunity</th><th>Exp</th></tr></thead><tbody>';
+  var html='<table class="scr-table"><thead><tr><th>#</th><th>Ticker</th><th>Strike</th><th>OTM</th><th>Bid</th><th>Ask</th><th>Est</th><th>Stability</th><th>EPR</th><th>'+(rikiPmTravelIbitExceptionV266_((window.DATA||{}).pmRisk)?'Estimated Add · Travel':'Suggested Add')+'</th><th>Added Net</th><th title="Share of the tightest remaining RiKi capacity consumed at the proposed quantity">Headroom used</th><th title="Same PNR capacity-efficiency metric as PM Consumption. Shows current active basket → after Suggested Add.">PNR $/1%</th><th title="Same active-book SPX ±20 net-credit per $1,000 marginal-risk metric as PM Consumption. PUTs use SPX −20; CALLs use SPX +20. Shows current → after Suggested Add.">SPX $/1K</th><th>Opportunity</th><th>Exp</th></tr></thead><tbody>';
   display.forEach(function(r,i){var cls=rikiScreenRiskClass_(r),tag=cls==='good'?'<span class="scr-safe">OTM</span>':cls==='tight'?'<span class="scr-tight">TIGHT</span>':'<span class="scr-itm">ITM</span>',blocked=!!(r.portfolioSizing&&r.portfolioSizing.blocked);html+='<tr class="'+(blocked?'scr-blocked':'')+'" data-scr-symbol="'+rikiScreenEscape_(r.symbol||'')+'" data-scr-ticker="'+rikiScreenEscape_(r.ticker)+'"><td>'+(i+1)+'</td><td><b>'+rikiScreenEscape_(r.ticker)+'</b> '+tag+rikiScreenErLabel_(r)+'</td><td class="scr-trade">'+Number(r.strike).toFixed(2)+'</td><td class="scr-trade">'+Number(r.otmPct).toFixed(1)+'%</td><td class="scr-bid">$'+Number(r.bid).toFixed(2)+'</td><td>$'+Number(r.ask).toFixed(2)+'</td><td class="scr-est">$'+Number(r.workingCredit||r.bid).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+'</td><td class="scr-stability">'+Number(r.stabilityScore||0).toFixed(0)+'</td><td>'+(r.epr==null?'—':Number(r.epr).toFixed(1)+'%<span class="scr-epr-src">'+rikiScreenEscape_(r.eprSource||'')+'</span>')+'</td>'+rikiScreenSizingCells_(r)+'<td class="scr-muted-cell">'+rikiScreenEscape_(r.expiry)+'</td></tr>';});html+='</tbody></table>';host.innerHTML=html;
   Array.prototype.forEach.call(host.querySelectorAll('tr[data-scr-ticker]'),function(tr){tr.onclick=function(){var sym=tr.getAttribute('data-scr-symbol'),tick=tr.getAttribute('data-scr-ticker'),r=(rows||[]).filter(function(x){return(sym&&x.symbol===sym)||(!sym&&x.ticker===tick);})[0];rikiScreenShowDetail_(r);};});
 }
@@ -6384,7 +6415,8 @@ var RIKI_SCREEN_FRESHNESS_TIMER_V203=null;
 function rikiScreenScheduleFreshnessBoundary_(){
   if(RIKI_SCREEN_FRESHNESS_TIMER_V203){clearTimeout(RIKI_SCREEN_FRESHNESS_TIMER_V203);RIKI_SCREEN_FRESHNESS_TIMER_V203=null;}
   if(!RIKI_SCREEN_RESULTS.length||document.visibilityState!=='visible')return;
-  var delay=rikiNextSessionBoundaryMs_();
+  var delay=rikiNextSessionBoundaryMs_(),travelUntil=rikiTravelUntilV266_();
+  if(travelUntil)delay=Math.min(delay,Math.max(1,travelUntil-Date.now()+50));
   if(!rikiRegularMarketClosed_()){
     var risk=rikiScreenCurrentPmRisk_(),times=[Number(risk&&risk.capturedMs||0)].concat(RIKI_SCREEN_RESULTS.map(function(r){return Number(r.marketScanMs||0);}));
     times.forEach(function(ms){var until=ms+40*60000-Date.now();if(ms>0&&until>0)delay=Math.min(delay,until+1000);});
@@ -6440,7 +6472,7 @@ rikiScreenResolvePmModel_=function(risk,ar){
 
 rikiScreenPmContext_=function(){
   if(RIKI_V265_MONITOR_REASON||RIKI_V265_RISK_STALE)return{ready:false,reason:'Monitoring mode · reconcile accounting and refresh risk before sizing.'};
-  if(rikiPmSizingBlockedV263_((window.DATA||{}).pmRisk))return{ready:false,reason:'PM sizing disabled · provisional beta. Risk Lab monitoring remains available.'};
+  if(rikiPmSizingBlockedV263_((window.DATA||{}).pmRisk))return{ready:false,reason:rikiPmAgedIbitV266_((window.DATA||{}).pmRisk).length?'IBIT TOS beta aged · enable Travel Mode for provisional estimates, or refresh TOS calibration.':'PM sizing disabled · provisional beta. Risk Lab monitoring remains available.'};
   var risk=rikiScreenCurrentPmRisk_(),ar=rikiScreenPmAccountRow_(risk);
   if(!rikiScreenPmSnapshotValid_(risk)||!ar)return{ready:false,reason:'Refresh Risk for one complete two-account snapshot'};
   if(ar.isPortfolioMargin!==true)return{ready:false,account:ar,reason:String(ar.account)+' is awaiting Portfolio Margin approval'};
@@ -6459,7 +6491,7 @@ rikiScreenPmContext_=function(){
     return{ready:false,account:ar,reason:'Missing uniform stress baseline'};
   return{ready:true,risk:risk,account:ar,accountName:ar.account,model:model,modelMatch:'exact',defs:defs,
     baseline:base,guard:api.guard(risk),capturedMs:Number(risk.capturedMs),capturedAtEt:risk.capturedAtEt,
-    ageMs:age,stale:false,marketClosed:rikiRegularMarketClosed_()};
+    ageMs:age,stale:false,marketClosed:rikiRegularMarketClosed_(),travelIbitProvisional:rikiPmTravelIbitExceptionV266_(risk)};
 };
 
 function rikiScreenV19Prepare_(r,ctx){
@@ -6561,6 +6593,15 @@ function rikiScreenV19Size_(r,ctx){
 }
 var rikiScreenV19OldMetrics_=rikiScreenPortfolioMetrics_;
 var RIKI_SCREEN_PM_SIZE_TICKER_CAP_V216=25;
+function rikiScreenPmPolicyKeyV266_(risk){
+  return JSON.stringify([Number(risk&&risk.capturedMs||0),rikiTravelOn_(),rikiPmTravelIbitExceptionV266_(risk),rikiPmSizingBlockedV263_(risk),!!RIKI_V265_MONITOR_REASON,!!RIKI_V265_RISK_STALE]);
+}
+function rikiScreenTravelPolicyChangedV266_(){
+  RIKI_SCREEN_OVERLAY_CACHE_V19=null;
+  var p=rikiScreenEl_('scr-v19-popover');if(p)p.hidden=true;
+  if(typeof rikiScreenReapplyPortfolioOverlay_==='function')rikiScreenReapplyPortfolioOverlay_();
+}
+window.addEventListener('storage',function(e){if(e.key===RIKI_TRAVEL_PREF||e.key===null)rikiScreenTravelPolicyChangedV266_();});
 function rikiScreenV216SizingSet_(rows){
   // Exact PM quantity search is CPU-heavy because each candidate performs
   // repeated PNR roots. Size only the strongest standalone contract per ticker
@@ -6582,8 +6623,8 @@ rikiScreenApplyPortfolioOverlay_=function(rows){
   var risk=rikiScreenCurrentPmRisk_(),accounts=(risk&&risk.accounts)||[],prior=RIKI_SCREEN_SELECTED_ACCOUNT_V19,
     closed=rikiRegularMarketClosed_(),riskFresh=Number(risk&&risk.capturedMs)>0&&(closed||Date.now()-Number(risk.capturedMs)<40*60000),
     scanFresh=rows.every(function(r){return Number(r.marketScanMs)>0&&(closed||Date.now()-Number(r.marketScanMs)<40*60000);}),
-    selected=rikiScreenV216SizingSet_(rows),
-    fingerprint=JSON.stringify([(risk||{}).capturedMs,closed,riskFresh,scanFresh,RIKI_SCREEN_SIZING_V19,selected.count,rows.map(function(r){
+    selected=rikiScreenV216SizingSet_(rows),policyKey=rikiScreenPmPolicyKeyV266_(risk),
+    fingerprint=JSON.stringify([policyKey,(risk||{}).capturedMs,closed,riskFresh,scanFresh,RIKI_SCREEN_SIZING_V19,selected.count,rows.map(function(r){
       return[r.symbol,r.marketScanMs,r.epr,r.workingCredit,r.iv];})]);
   if(!RIKI_SCREEN_OVERLAY_CACHE_V19||RIKI_SCREEN_OVERLAY_CACHE_V19.key!==fingerprint){
     var byAccount={},available=accounts.length?accounts:[{account:prior||'Account 1'}];
@@ -6600,13 +6641,14 @@ rikiScreenApplyPortfolioOverlay_=function(rows){
         }
         var r=rikiScreenV19OldMetrics_(row,ctx);r.marketScanMs=Number(row.marketScanMs||0);
         r.portfolioSizing=rikiScreenV19Size_(r,ctx);
+        r.portfolioSizing.travelIbitProvisional=!!ctx.travelIbitProvisional;
         if(r.portfolioSizing.qty){r.portfolioAccount=ctx.accountName;r.portfolioStatus=r.portfolioSizing.binding;
           r.portfolioSpxAfter=r.portfolioSizing.post.usage[r.side==='CALL'?'up20':'dn20'].after;
           r.portfolioPnrAfter=r.portfolioSizing.post.pnr;r.portfolioGapAfter=r.portfolioSizing.post.gap;}
         r.portfolioBlocked=!!(r.portfolioSizing&&r.portfolioSizing.blocked);return r;
       });
     });
-    RIKI_SCREEN_OVERLAY_CACHE_V19={key:fingerprint,byAccount:byAccount,sizedTickers:selected.count,totalTickers:selected.totalTickers};
+    RIKI_SCREEN_OVERLAY_CACHE_V19={key:fingerprint,policyKey:policyKey,byAccount:byAccount,sizedTickers:selected.count,totalTickers:selected.totalTickers};
   }
   RIKI_SCREEN_SELECTED_ACCOUNT_V19=prior||accounts[0]&&accounts[0].account||'';
   var chosen=((RIKI_SCREEN_OVERLAY_CACHE_V19.byAccount||{})[RIKI_SCREEN_SELECTED_ACCOUNT_V19]||[]);rikiScreenOpportunityScores_(chosen);
@@ -6617,7 +6659,7 @@ function rikiScreenOpportunityScores_(rows){
   var eligible=(rows||[]).filter(function(r){return r.portfolioSizing&&r.portfolioSizing.qty&&!r.portfolioSizing.blocked;}),maxNet=Math.max(1,...eligible.map(function(r){return Number(r.portfolioSizing.net||0);})),maxEff=Math.max(.01,...eligible.map(function(r){return Number(r.portfolioSizing.premiumPerHeadroom||0);}));
   (rows||[]).forEach(function(r){var x=r.portfolioSizing||{};if(!x.qty||x.blocked){r.opportunityScore=null;return;}var nn=Math.max(0,Number(x.net||0))/maxNet,ee=Math.max(0,Number(x.premiumPerHeadroom||0))/maxEff;r.opportunityScore=100*(.62*Math.sqrt(nn)+.38*Math.sqrt(ee));});return rows;
 }
-rikiScreenRenderCards_=function(rows){var host=rikiScreenEl_('scr-cards');if(!host)return;var ranked=rikiScreenSortRows_((rows||[]).filter(function(r){return r.portfolioSizing&&r.portfolioSizing.qty&&!r.portfolioSizing.blocked;}),'OPP'),picks=rikiScreenUniqueBest_(ranked).slice(0,3);if(!picks.length){host.innerHTML='<div class="scr-empty">No portfolio-aware candidate currently fits the selected account guardrails.</div>';return;}host.innerHTML=picks.map(function(r,i){var x=r.portfolioSizing||{},hu=x.headroomUsedPct,pcur=x.pnrEffCurrent,paft=x.pnrEffAfter,scur=x.spxEffCurrent,saft=x.spxEffAfter,ptext=paft==null?'—':(pcur==null?(x.pnrEffHasCurrent?'— → $':'NEW → $')+Number(paft).toFixed(2):'$'+Number(pcur).toFixed(2)+' → $'+Number(paft).toFixed(2)),stext=saft==null?'—':(scur==null?((x.spxEffHasCurrent&&x.spxRiskCurrent!=null&&Number(x.spxRiskCurrent)<=1)?'HEDGE → $':(x.spxEffHasCurrent?'— → $':'NEW → $'))+Number(saft).toFixed(2):'$'+Number(scur).toFixed(2)+' → $'+Number(saft).toFixed(2));return '<div class="scr-leader"><div class="scr-leader-head"><span class="scr-leader-rank">0'+(i+1)+' · PORTFOLIO OPPORTUNITY</span><div class="scr-leader-score">'+(r.opportunityScore==null?'—':Number(r.opportunityScore).toFixed(0))+'<small>OPPORTUNITY</small></div></div><div class="scr-leader-ticker">'+rikiScreenEscape_(r.ticker)+rikiScreenErLabel_(r)+'</div><div class="scr-leader-contract">'+rikiScreenEscape_(r.expiry)+' · '+Number(r.strike).toFixed(2)+(r.side==='PUT'?'P':'C')+' · '+Number(r.otmPct).toFixed(1)+'% OTM</div><div class="scr-leader-premium"><span>Added Net · '+Number(x.qty)+' contracts</span><b>'+rikiScreenMoney_(x.net)+'</b></div><div class="scr-leader-grid"><div class="scr-leader-metric"><span>Headroom used</span><b>'+(hu==null?'—':Number(hu).toFixed(1)+'%')+'</b></div><div class="scr-leader-metric"><span>PNR $/1%</span><b>'+ptext+'</b></div><div class="scr-leader-metric"><span>'+rikiScreenEscape_(x.spxEffLabel||'SPX ±20')+' $/1K</span><b>'+stext+'</b></div></div><div class="scr-leader-risk"><span class="scr-risk-pill good">LIMITING</span><span>'+rikiScreenEscape_(x.headroomLimit||x.binding||'—')+' · max '+Number(x.max||0)+(x.capped?'+':'')+'</span></div></div>';}).join('');};
+rikiScreenRenderCards_=function(rows){var host=rikiScreenEl_('scr-cards');if(!host)return;var ranked=rikiScreenSortRows_((rows||[]).filter(function(r){return r.portfolioSizing&&r.portfolioSizing.qty&&!r.portfolioSizing.blocked;}),'OPP'),picks=rikiScreenUniqueBest_(ranked).slice(0,3);if(!picks.length){host.innerHTML='<div class="scr-empty">No portfolio-aware candidate currently fits the selected account guardrails.</div>';return;}host.innerHTML=picks.map(function(r,i){var x=r.portfolioSizing||{},hu=x.headroomUsedPct,pcur=x.pnrEffCurrent,paft=x.pnrEffAfter,scur=x.spxEffCurrent,saft=x.spxEffAfter,ptext=paft==null?'—':(pcur==null?(x.pnrEffHasCurrent?'— → $':'NEW → $')+Number(paft).toFixed(2):'$'+Number(pcur).toFixed(2)+' → $'+Number(paft).toFixed(2)),stext=saft==null?'—':(scur==null?((x.spxEffHasCurrent&&x.spxRiskCurrent!=null&&Number(x.spxRiskCurrent)<=1)?'HEDGE → $':(x.spxEffHasCurrent?'— → $':'NEW → $'))+Number(saft).toFixed(2):'$'+Number(scur).toFixed(2)+' → $'+Number(saft).toFixed(2));return '<div class="scr-leader"><div class="scr-leader-head"><span class="scr-leader-rank">0'+(i+1)+' · '+(x.travelIbitProvisional?'PROVISIONAL OPPORTUNITY':'PORTFOLIO OPPORTUNITY')+'</span><div class="scr-leader-score">'+(r.opportunityScore==null?'—':Number(r.opportunityScore).toFixed(0))+'<small>OPPORTUNITY</small></div></div><div class="scr-leader-ticker">'+rikiScreenEscape_(r.ticker)+rikiScreenErLabel_(r)+'</div><div class="scr-leader-contract">'+rikiScreenEscape_(r.expiry)+' · '+Number(r.strike).toFixed(2)+(r.side==='PUT'?'P':'C')+' · '+Number(r.otmPct).toFixed(1)+'% OTM</div><div class="scr-leader-premium"><span>Added Net · '+Number(x.qty)+' contracts</span><b>'+rikiScreenMoney_(x.net)+'</b></div><div class="scr-leader-grid"><div class="scr-leader-metric"><span>Headroom used</span><b>'+(hu==null?'—':Number(hu).toFixed(1)+'%')+'</b></div><div class="scr-leader-metric"><span>PNR $/1%</span><b>'+ptext+'</b></div><div class="scr-leader-metric"><span>'+rikiScreenEscape_(x.spxEffLabel||'SPX ±20')+' $/1K</span><b>'+stext+'</b></div></div><div class="scr-leader-risk"><span class="scr-risk-pill good">LIMITING</span><span>'+rikiScreenEscape_(x.headroomLimit||x.binding||'—')+' · max '+Number(x.max||0)+(x.capped?'+':'')+'</span></div></div>';}).join('');};
 
 var rikiScreenV19OldSort_=rikiScreenSortRows_;
 rikiScreenSortRows_=function(rows,mode){
@@ -6654,6 +6696,7 @@ function rikiScreenSizingCells_(r){
 function rikiScreenV19Popover_(row,tr){
   var x=row&&row.portfolioSizing||{},el=rikiScreenEl_('scr-v19-popover');if(!el||!row)return;
   var h='<b>'+rikiScreenEscape_(row.ticker)+' · '+rikiScreenEscape_(RIKI_SCREEN_SELECTED_ACCOUNT_V19||'Account')+'</b><br>';
+  if(x.travelIbitProvisional)h+='<b style="color:var(--gold)">Provisional Travel estimate · aged IBIT TOS beta</b><br>';
   if(!x.qty)h+=rikiScreenEscape_(x.reason||'N/A');
   else{
     h+='Add '+x.qty+' (Conservative '+x.conservative+' · Max '+x.max+(x.capped?'+ capped':'')+') · net '+rikiScreenMoney_(x.net)+' · binding '+rikiScreenEscape_(x.binding)+'<br>';
@@ -6720,13 +6763,14 @@ function rikiScreenV220AccountLabel_(risk,acct){
 }
 function rikiScreenV220CachedRows_(acct){
   var c=(typeof RIKI_SCREEN_OVERLAY_CACHE_V19!=='undefined'&&RIKI_SCREEN_OVERLAY_CACHE_V19)||null;
-  if(!c||!c.byAccount||!Array.isArray(c.byAccount[acct]))return null;
+  if(!c||c.policyKey!==rikiScreenPmPolicyKeyV266_(rikiScreenCurrentPmRisk_())||!c.byAccount||!Array.isArray(c.byAccount[acct]))return null;
+  if(!rikiScreenPmContext_().ready)return null;
   var excluded=typeof rikiScreenExcluded_==='function'?rikiScreenExcluded_():[];
   return c.byAccount[acct].filter(function(r){return excluded.indexOf(String(r&&r.ticker||'').toUpperCase())<0;});
 }
 function rikiScreenV220ReadyStatus_(acct){
   var risk=rikiScreenCurrentPmRisk_(),label=rikiScreenV220AccountLabel_(risk,acct);
-  rikiScreenStatus_(label+' ready','good');
+  rikiScreenStatus_(label+(rikiPmTravelIbitExceptionV266_(risk)?' · provisional Travel PM estimates':' ready'),rikiPmTravelIbitExceptionV266_(risk)?'':'good');
 }
 function rikiScreenV220SelectAccount_(acct){
   acct=String(acct||'');if(!acct||acct===RIKI_SCREEN_SELECTED_ACCOUNT_V19)return;

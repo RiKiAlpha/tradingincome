@@ -1,33 +1,250 @@
 {
   "schema": 1,
-  "checkedAt": "2026-12-16T17:37:19Z",
-  "through": "2026-12-25",
+  "checkedAt": "2026-12-18T17:27:46.811Z",
+  "through": "2027-01-01",
   "coverage": "complete",
-  "universeKey": "fnv1a32:7fade0f9",
-  "events": [
+  "universeKey": "fnv1a32:26f3e673",
+  "events": [],
+  "tickerCoverage": [
     {
-      "ticker": "ORCL",
-      "date": "2026-12-14",
-      "session": "AMC",
-      "confirmed": true,
-      "source": "https://investor.oracle.com/investor-news/news-details/2026/Oracle-Sets-the-Date-for-its-Second-Quarter-Fiscal-Year-2027-Earnings-Announcement/",
-      "released": true
+      "ticker": "AAPL",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investor.apple.com/"
+    },
+    {
+      "ticker": "AMD",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://ir.amd.com/news-events"
+    },
+    {
+      "ticker": "AMGN",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investors.amgen.com/news-and-events/events-calendar"
+    },
+    {
+      "ticker": "AMZN",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://ir.aboutamazon.com/events/default.aspx"
+    },
+    {
+      "ticker": "APP",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investors.applovin.com/events-and-presentations/default.aspx"
+    },
+    {
+      "ticker": "ARM",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investors.arm.com/news-events/investor-events-presentations"
+    },
+    {
+      "ticker": "AVGO",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investors.broadcom.com/company-information/past-events"
+    },
+    {
+      "ticker": "CMG",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://ir.chipotle.com/2026-12-10-CHIPOTLE-MEXICAN-GRILL-TO-ANNOUNCE-FOURTH-QUARTER-AND-FULL-YEAR-2026-RESULTS-ON-FEBRUARY-2%2C-2027"
+    },
+    {
+      "ticker": "COIN",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investor.coinbase.com/events-and-presentations/events/default.aspx"
+    },
+    {
+      "ticker": "CRM",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investor.salesforce.com/events-and-presentations/default.aspx?mod=article_inline"
+    },
+    {
+      "ticker": "CRWD",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://ir.crowdstrike.com/events-and-presentations"
+    },
+    {
+      "ticker": "DELL",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investors.delltechnologies.com/news-events/events"
+    },
+    {
+      "ticker": "GOOG",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://abc.xyz/investor/events/"
+    },
+    {
+      "ticker": "GOOGL",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://abc.xyz/investor/events/"
+    },
+    {
+      "ticker": "INTC",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://www.intc.com/?wapkw=ON+Semiconductor+latest+quarterly+earnings+inventory+days"
+    },
+    {
+      "ticker": "JNJ",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://www.jnj.com/media-center/press-releases/johnson-johnson-to-host-investor-conference-call-on-fourth-quarter-results-2027"
+    },
+    {
+      "ticker": "KMB",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://www.investor.kimberly-clark.com/events-and-presentations"
+    },
+    {
+      "ticker": "LRCX",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investor.lamresearch.com/events"
+    },
+    {
+      "ticker": "MCD",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://corporate.mcdonalds.com/corpmcd/investors/events-and-presentations.html"
+    },
+    {
+      "ticker": "MDT",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investorrelations.medtronic.com/events-presentations"
+    },
+    {
+      "ticker": "META",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investor.atmeta.com/investor-events/"
+    },
+    {
+      "ticker": "MRVL",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investor.marvell.com/news-events/ir-calendar"
+    },
+    {
+      "ticker": "MSFT",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://www.microsoft.com/en-us/investor/faq"
+    },
+    {
+      "ticker": "MSTR",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://www.strategy.com/investor-relations"
     },
     {
       "ticker": "MU",
-      "date": "2026-12-17",
-      "session": "TBD",
-      "confirmed": true,
-      "source": "https://investors.micron.com/news/press-release/2026/Micron-Technology-to-Report-Fiscal-First-Quarter-Results-on-December-17-2026/"
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investors.micron.com/events-and-presentations/"
     },
     {
-      "ticker": "NKE",
-      "date": "2026-12-17",
-      "session": "AMC",
-      "releaseTimeEt": "16:15",
-      "approximate": true,
-      "confirmed": true,
-      "source": "https://investors.nikeinc.com/investors/news-events-and-reports/investor-news/investor-news-details/2026/NIKE-Inc--Announces-Second-Quarter-Fiscal-2027-Earnings-and-Conference-Call/default.aspx"
+      "ticker": "NVDA",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investor.nvidia.com/events-and-presentations/events-and-presentations/default.aspx"
+    },
+    {
+      "ticker": "ORCL",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investor.oracle.com/faq/default.aspx"
+    },
+    {
+      "ticker": "PANW",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investors.paloaltonetworks.com/news-and-events/events-presentations"
+    },
+    {
+      "ticker": "PLTR",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investors.palantir.com/events/"
+    },
+    {
+      "ticker": "QCOM",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investor.qualcomm.com/news-events/investor-events"
+    },
+    {
+      "ticker": "QQQ",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://www.invesco.com/us/en/financial-products/etfs/invesco-qqq-trust-series-1.html"
+    },
+    {
+      "ticker": "SMH",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://www.vaneck.com/us/en/investments/exchange-traded-funds/equity/smh-vaneck-semiconductor-etf/"
+    },
+    {
+      "ticker": "SNOW",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investors.snowflake.com/events-and-presentations/default.aspx"
+    },
+    {
+      "ticker": "SOXX",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://www.sec.gov/Archives/edgar/data/1100663/000119312526327967/d132214d497k.htm"
+    },
+    {
+      "ticker": "SPY",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://www.ssga.com/us/en/individual/capabilities/spdr-core-equity-etfs/spy-sp-500"
+    },
+    {
+      "ticker": "STX",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investors.seagate.com/events/default.aspx"
+    },
+    {
+      "ticker": "TSLA",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://ir.tesla.com/"
+    },
+    {
+      "ticker": "UNH",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://www.unitedhealthgroup.com/investors/financial-reports.html"
+    },
+    {
+      "ticker": "V",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investor.visa.com/events-calendar/default.aspx"
+    },
+    {
+      "ticker": "WDC",
+      "checkedAt": "2026-12-18T17:27:46.811Z",
+      "through": "2027-01-01",
+      "source": "https://investor.wdc.com/investor-events/conference-calls"
     }
   ]
 }

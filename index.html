@@ -1672,7 +1672,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.75';
+var RIKI_APP_VERSION='V2.0.79';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -6559,27 +6559,61 @@ function erWindow(now){
 }
 function erDate(now){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(now).reduce(function(m,p){if(p.type!=='literal')m[p.type]=p.value;return m;},{});}
 function erKey(xs){var a=Array.from(new Set((xs||[]).map(function(t){return String(t||'').trim().toUpperCase();}).filter(Boolean))).sort().join(',');var h=2166136261;for(var i=0;i<a.length;i++){h=Math.imul(h^a.charCodeAt(i),16777619)>>>0;}return a?('fnv1a32:'+('00000000'+h.toString(16)).slice(-8)):'';}
-function erHealth(x,failed,loading,now,required){
+// V279: independent public issuer-calendar coverage, not a portfolio-wide claim.
+// Legacy feeds without tickerCoverage retain the exact V272 checksum policy.
+function erIsoDateV279(v){return /^\d{4}-\d{2}-\d{2}$/.test(String(v||''))&&isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;}
+function erCheckedForWindowV279(checkedAt,window,now){
+ var ms=Date.parse(checkedAt);if(!isFinite(ms)||ms>now.getTime()+300000)return false;
+ var cd=erDate(new Date(ms)),day=cd.year+'-'+cd.month+'-'+cd.day;
+ return day>window.friday||(day===window.friday&&+cd.hour>=20);
+}
+function erHasTickerCoverageV279(x){return !!x&&Array.isArray(x.tickerCoverage);}
+function erCoverageRecordValidV279(c,x,now){
+ return !!c&&typeof c.ticker==='string'&&/^[A-Z0-9][A-Z0-9.\-]{0,15}$/.test(c.ticker)&&typeof c.checkedAt==='string'&&isFinite(Date.parse(c.checkedAt))&&Date.parse(c.checkedAt)<=Date.parse(x.checkedAt)&&Date.parse(c.checkedAt)<=now.getTime()+300000&&erIsoDateV279(c.through)&&c.through<=x.through&&/^https:\/\/[^/\s]+/i.test(String(c.source||''));
+}
+function erCoverageMapV279(x,now,w){
+ var out=new Map();if(!erHasTickerCoverageV279(x))return out;
+ var invalid=new Set();
+ x.tickerCoverage.forEach(function(c){
+   if(!c||typeof c.ticker!=='string')return;
+   var t=c.ticker;if(out.has(t)||invalid.has(t)){out.delete(t);invalid.add(t);return;}
+   if(!erCoverageRecordValidV279(c,x,now)||!erCheckedForWindowV279(c.checkedAt,w,now)){invalid.add(t);return;}
+   out.set(t,c.through);
+ });return out;
+}
+function erHealth(x,failed,loading,now,required,configured,coverageMap){
  var w=erWindow(now),errors=[];
  if(failed)errors.push('Calendar download failed');
  if(!x){errors.push(loading?'Calendar verification in progress':'No verified calendar loaded');return errors;}
- var cd=erDate(new Date(x.checkedAt)),checkedDay=cd.year+'-'+cd.month+'-'+cd.day;
- if(checkedDay<w.friday||(checkedDay===w.friday&&+cd.hour<20))errors.push('Friday earnings check overdue');
+ if(!erCheckedForWindowV279(x.checkedAt,w,now))errors.push('Friday earnings check overdue');
  if(x.through<w.through)errors.push('Two-week coverage ends early');
- if(x.coverage!=='complete')errors.push('Primary earnings research incomplete');
- else if(!required||x.universeKey!==required)errors.push('Current primary RiKi ticker coverage not verified');
+ if(erHasTickerCoverageV279(x)){
+   // A new or unverified ticker affects only itself. The banner summarizes gaps.
+   if(!required||!Array.isArray(configured)||!configured.length)errors.push('Current primary RiKi ticker list unavailable');
+   else{var coverage=coverageMap||erCoverageMapV279(x,now,w),missing=configured.filter(function(t){return !coverage.has(t)||coverage.get(t)<w.through;}).length;
+     if(missing)errors.push(missing+' of '+configured.length+' primary tickers need earnings verification');}
+ }else{
+   if(x.coverage!=='complete')errors.push('Primary earnings research incomplete');
+   else if(!required||x.universeKey!==required)errors.push('Current primary RiKi ticker coverage not verified');
+ }
  return errors;
 }
 function rikiScreenErState_(){
- var x=RIKI_SCREEN_CONFIRMED_ER,now=new Date(),configured=rikiScreenConfiguredTickers_(),d=window.DATA||{},mode=String((d.churnerEngineControl||{}).mode||'').toUpperCase(),churnerOk=mode!=='ACTIVE'&&mode!=='DRAINING'||!!(d.churnerStrategyConfig&&Array.isArray(d.churnerStrategyConfig.targetTickers)&&d.churnerStrategyConfig.targetTickers.length);
- return {feed:x,today:rikiScreenErToday_(),known:new Set(configured),required:churnerOk?erKey(configured):'',issues:erHealth(x,RIKI_SCREEN_ER_LOAD_FAILED,RIKI_SCREEN_ER_LOADING,now,churnerOk?erKey(configured):'')};
+ var x=RIKI_SCREEN_CONFIRMED_ER,now=new Date(),configured=rikiScreenConfiguredTickers_(),d=window.DATA||{},mode=String((d.churnerEngineControl||{}).mode||'').toUpperCase(),churnerOk=mode!=='ACTIVE'&&mode!=='DRAINING'||!!(d.churnerStrategyConfig&&Array.isArray(d.churnerStrategyConfig.targetTickers)&&d.churnerStrategyConfig.targetTickers.length),required=churnerOk?erKey(configured):'',coverage=erCoverageMapV279(x,now,erWindow(now));
+ return {feed:x,today:rikiScreenErToday_(),known:new Set(configured),required:required,coverage:coverage,issues:erHealth(x,RIKI_SCREEN_ER_LOAD_FAILED,RIKI_SCREEN_ER_LOADING,now,required,configured,coverage)};
 }
 var RIKI_V272_ER_RENDER_STATE=null;
 function rikiScreenErUnverified_(r,state,event){
  var x=state.feed,expiry=String(r.expiry||''),ticker=String(r.ticker||'').toUpperCase();
- if(!x||!/^\d{4}-\d{2}-\d{2}$/.test(expiry)||expiry>x.through||state.issues.some(function(e){return e==='Calendar download failed'||e==='Friday earnings check overdue'||e==='Two-week coverage ends early';}))return true;
- // A confirmed issuer event is credible even for an outside ticker.
- // Absence of an event is verified only for the complete current primary universe.
+ if(!x||!erIsoDateV279(expiry)||expiry>x.through||state.issues.some(function(e){return e==='Calendar download failed'||e==='Friday earnings check overdue';}))return true;
+ // Fresh individually verified records remain valid for their own horizon even
+ // if another ticker or the aggregate two-week coverage has a gap.
+ if(erHasTickerCoverageV279(x)){
+   if(event)return false;
+   return !state.coverage||!state.coverage.has(ticker)||expiry>state.coverage.get(ticker);
+ }
+ // V272 feeds contain no per-ticker evidence; keep the old conservative policy.
+ if(state.issues.indexOf('Two-week coverage ends early')>=0)return true;
  if(event)return false;
  return state.issues.length!==0||!state.known.has(ticker);
 }
@@ -6600,7 +6634,7 @@ function rikiScreenErBanner_(host,id,screen){
  if(!issues.length){if(el)el.remove();return;}
  if(!el){el=document.createElement('div');el.id=screen?rikiV271DomId_(id):id;el.className='warn';el.setAttribute('role','status');if(screen)host.insertBefore(el,host.firstChild);else host.appendChild(el);}
  var x=RIKI_SCREEN_CONFIRMED_ER,detail=x?' · Last calendar: '+rikiEtTime_(Date.parse(x.checkedAt))+' · through '+x.through:'';
- el.textContent='⚠ Earnings calendar: '+issues.join(' · ')+detail+' · Missing red ER labels are NOT verified clearance.';
+ el.textContent='⚠ Earnings calendar: '+issues.join(' · ')+detail+' · Review ER not verified labels.';
 }
 function rikiScreenErStatus_(){
  if(!secondary)rikiScreenErBanner_(document.getElementById('dw'),'riki-er-dash-warning',false);
@@ -6621,6 +6655,7 @@ function rikiScreenLoadConfirmedEarnings_(){
   var controller=typeof AbortController==='function'?new AbortController():null,timeout=controller?setTimeout(function(){controller.abort();},12000):null;
   return fetch('https://rikialpha.github.io/tradingincome/confirmed-earnings.json',{cache:'no-store',credentials:'omit',signal:controller?controller.signal:undefined}).then(function(r){if(!r.ok)throw Error('HTTP '+r.status);return r.json();}).then(function(x){
     if(!x||x.schema!==1||!Array.isArray(x.events)||!isFinite(Date.parse(x.checkedAt))||Date.parse(x.checkedAt)>Date.now()+300000||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.through||''))||['complete','partial'].indexOf(x.coverage)<0||x.events.some(function(e){return !e||e.confirmed!==true||!/^\d{4}-\d{2}-\d{2}$/.test(String(e.date||''))||e.date>x.through||!String(e.ticker||'').trim()||!/^https:\/\/[^/\s]+/i.test(String(e.source||''));}))throw Error('Invalid earnings feed');
+    if(Object.prototype.hasOwnProperty.call(x,'tickerCoverage')&&(!Array.isArray(x.tickerCoverage)||x.tickerCoverage.length>2000))throw Error('Invalid ticker coverage');
     RIKI_SCREEN_CONFIRMED_ER=x;RIKI_SCREEN_ER_LOAD_FAILED=false;return true;
   }).catch(function(){RIKI_SCREEN_ER_LOAD_FAILED=true;return false;}).finally(function(){if(timeout)clearTimeout(timeout);RIKI_SCREEN_ER_LOADING=false;rikiV271EachScreen_(function(x){x.earningsChanged();});});
 }

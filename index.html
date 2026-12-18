@@ -1672,7 +1672,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.74';
+var RIKI_APP_VERSION='V2.0.75';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -2354,6 +2354,16 @@ function rikiV265StartMonitoring_(reason,manual){
   }).catch(function(e){RIKI_V265_MONITOR_OFFLINE=true;RIKI_V265_MONITOR_ERROR='Current broker data unavailable. '+errMsg(e);return null;})
   .finally(function(){RIKI_V265_MONITOR_BUSY=false;rikiV265RenderMonitoring_();});
 }
+// A local freshness warning can be raised while a scheduled refresh is
+// already running. Once its exact static accounting is received, a cleared
+// backend notice and a new timestamp recover that warning, even when the
+// scheduler started before the browser raised it. Never clear a pending notice.
+function rikiV275WatchdogRecovered_(d,n,now){
+  if(!d||!n||n.pending!==false||d.success!==true||d.staleData||d.tokenExpired||d.v4Degraded||d.v5Degraded||d.accountingPending||d.v5StaticJson!==true)return false;
+  var ms=Number(d.v5DataRefreshMs||0),start=Number(RIKI_V265_NOTICE_STARTED||0);
+  var source=String(d.v5StaticJsonSource||'');
+  return start>0&&Number.isFinite(ms)&&ms>=start&&ms<=now&&now-ms<=RIKI_BACKEND_STALE_MS&&['SCHEDULED_REFRESH','SCHEDULED_V3_BASELINE_FALLBACK_V508','INTRADAY_SCHWAB_RECALCULATION','WEB_MANUAL_V3_SCOPE_CHANGE_V264','WEB_MANUAL_V3_AFTER_V5_FAILURE_V507','WEB_MANUAL_V3_STALE_BASELINE_V507','WEB_MANUAL_V3_V5_DISABLED_V507','WEB_MANUAL_V3_HOLIDAY_SYNC_V264'].indexOf(source)>=0;
+}
 function rikiV265CheckStatus_(force){
   if(!isAuthed()||document.visibilityState!=='visible'||RIKI_V265_STATUS_BUSY||(!force&&Date.now()-RIKI_V265_STATUS_LAST<120000))return;
   RIKI_V265_STATUS_BUSY=true;RIKI_V265_STATUS_LAST=Date.now();
@@ -2371,7 +2381,7 @@ function rikiV265CheckStatus_(force){
         if(DATA)renderAll(DATA);
       }
     }
-    if(n.pending!==true&&typeof rikiV273FinalizedToday_==='function'&&rikiV273FinalizedToday_(DATA)&&RIKI_V265_MONITOR_REASON==='No new accounting snapshot; broker monitoring is independent.'&&!RIKI_V265_ACCOUNTING_BUSY){
+    if(n.pending!==true&&((typeof rikiV273FinalizedToday_==='function'&&rikiV273FinalizedToday_(DATA))||rikiV275WatchdogRecovered_(DATA,n,Date.now()))&&RIKI_V265_MONITOR_REASON==='No new accounting snapshot; broker monitoring is independent.'&&!RIKI_V265_ACCOUNTING_BUSY){
       RIKI_V265_MONITOR_REASON='';RIKI_V265_MONITOR_ERROR='';rikiV265RenderMonitoring_();if(DATA)renderAll(DATA);
     }
   }).catch(function(e){
@@ -2387,6 +2397,11 @@ function rikiV265AccountingRecovered_(fresh){
   }
 }
 
+function rikiV275RefreshError_(fresh){
+  var e=new Error((fresh&&fresh.error)||'unknown');
+  e.accountingPending=!!(fresh&&fresh.success===false&&fresh.accountingPending===true&&fresh.monitoringAvailable===true);
+  return e;
+}
 function doRefresh(reconcile){
 if(typeof rikiV270SelectLive_==='function')rikiV270SelectLive_();
 haptic();
@@ -2412,7 +2427,7 @@ hideOverlay();
 function finishSuccess_(fresh,source){
 if(finished)return;
 if(fresh&&fresh.tokenExpired){finished=true;finishUi_();showTokenExpired();return;}
-if(!fresh||fresh.success===false){finishFailure_(new Error((fresh&&fresh.error)||'unknown'));return;}
+if(!fresh||fresh.success===false){finishFailure_(rikiV275RefreshError_(fresh));return;}
 finished=true;finishUi_(!fresh.staleData&&!fresh.v4Degraded&&!fresh.v5Degraded&&!fresh.accountingPending&&rikiDataFreshnessMs_(fresh)>startingFreshMs);
 RIKI_MANUAL_BACKEND_FAILURE_AT_MS=0;rikiHideGoogleRepairBanner_();
 CHURNER_LOAD_CACHE={};
@@ -2430,9 +2445,18 @@ if(pub.success===false){
 function finishFailure_(e){
 if(finished)return;
 finished=true;finishUi_();
+RIKI_V265_NOTICE_STARTED=Math.max(RIKI_V265_NOTICE_STARTED,refreshStartedMs);
+if(e&&e.accountingPending===true){
+  // The backend responded successfully with an explicit accounting deferral.
+  // This is not a transport/authentication failure; keep the real notice.
+  RIKI_MANUAL_BACKEND_FAILURE_AT_MS=0;RIKI_MANUAL_BACKEND_FAILURE_REASON='';
+  rikiHideGoogleRepairBanner_();
+  rikiV265StartMonitoring_(errMsg(e),false);
+  toast('Accounting pending · '+errMsg(e),6000);
+  return;
+}
 RIKI_MANUAL_BACKEND_FAILURE_AT_MS=Date.now();
 RIKI_MANUAL_BACKEND_FAILURE_REASON=errMsg(e);
-RIKI_V265_NOTICE_STARTED=Math.max(RIKI_V265_NOTICE_STARTED,refreshStartedMs);
 rikiShowGoogleRepairBanner_('Manual refresh failed: '+RIKI_MANUAL_BACKEND_FAILURE_REASON+'. Check connectivity; repair Google permission only if authorization is required.');
 rikiV265StartMonitoring_('Accounting refresh unavailable · '+errMsg(e),false);
 toast('Accounting pending · monitoring remains available',6000);
@@ -2458,7 +2482,7 @@ rikiRefreshStaticJsonIfNewer_('manual-refresh-watchdog',true);
 },RIKI_MANUAL_REFRESH_TIMEOUT_MS);
 fetch(BACKEND+'?action='+(reconcile===true?'v5ReconcileAccounting':'v5RefreshLive')+'&_='+refreshStartedMs,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('GAS HTTP '+r.status);return r.json();}).then(function(fresh){
 if(finished)return;
-if(!fresh||fresh.success===false){finishFailure_(new Error((fresh&&fresh.error)||'unknown'));return;}
+if(!fresh||fresh.success===false){finishFailure_(rikiV275RefreshError_(fresh));return;}
 finishSuccess_(fresh,'gas');
 }).catch(function(e){
 if(finished)return;
@@ -4540,7 +4564,8 @@ var cm = rikiDataFreshnessMs_(cachedData);
 return !!(gm && (!cm || gm >= cm));
 }
 // RIKI_RAW_GITHUB_JSON_FOREGROUND_POLL_V1
-// Static-only synchronization: no GAS, Schwab, or Sheets call. The strict
+// Static-only data synchronization, with one status-only GAS check after a new
+// snapshot if monitoring is active. No broker or accounting refresh. The strict
 // freshness comparison prevents an older/equal GitHub snapshot from replacing
 // a newer manual Refresh result already displayed in this browser.
 function rikiRefreshStaticJsonIfNewer_(reason, showSync){
@@ -4567,6 +4592,7 @@ githubData.dataSource = githubData.dataSource || 'GitHubRaw:d8f3a.json';
 DATA = githubData;
 renderAll(githubData);
 saveCache(githubData);
+if(RIKI_V265_MONITOR_REASON)rikiV265CheckStatus_(true);
 if(typeof rikiScreenReapplyPortfolioOverlay_==='function')setTimeout(function(){rikiScreenReapplyPortfolioOverlay_();},0);
 setTimeout(rikiSyncLocalBannerDismissals_,0);
 _lastFetch = Date.now();

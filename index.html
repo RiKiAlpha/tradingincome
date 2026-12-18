@@ -1717,7 +1717,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.84';
+var RIKI_APP_VERSION='V2.0.85';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -1834,10 +1834,13 @@ var minute=Number(v.hour||0)*60+Number(v.minute||0);
 return minute>=615&&minute<=1015; /* 10:15 AM through 4:55 PM ET */
 }
 function rikiV273FinalizedToday_(d,now){
-  if(!d||d.success===false||d.tokenExpired||d.staleData||d.v4Degraded||d.v5Degraded||d.v5FinalizedSnapshot!==true||d.v5RefreshSource!=='FINALIZED_BASELINE_AFTER_CLOSE')return false;
+  if(!d||d.success!==true||d.tokenExpired||d.staleData||d.v4Degraded||d.v5Degraded||d.accountingPending||d.v5FinalizedSnapshot!==true||d.v270CloseVerified===false)return false;
+  var source=String(d.v5RefreshSource||'');
+  if(source!=='FINALIZED_BASELINE_AFTER_CLOSE'&&!(d.v270CloseVerified===true&&['AFTER_CLOSE_435_FINALIZER_V510','SCHEDULED_AFTER_CLOSE_1705_V508','WEB_OUTSIDE_WINDOW_GUARDIAN_V508','SCHEDULED_PREMARKET_0845_V508'].indexOf(source)>=0))return false;
   now=now==null?Date.now():now;var p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(now)),v={};p.forEach(function(z){v[z.type]=z.value;});
   var ms=rikiDataFreshnessMs_(d);
-  return ms>0&&ms<=now+60000&&String(d.v5DataRefreshAtEt||'').slice(0,10)===[v.year,v.month,v.day].join('-');
+  var at=String(d.v5DataRefreshAtEt||''),today=[v.year,v.month,v.day].join('-');
+  return ms>0&&ms<=now+60000&&at.slice(0,10)===today&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(at)&&at.slice(11,16)>='16:30'&&new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms))===new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now));
 }
 function rikiEvaluateBackendFreshness_(reason){
 if(!RIKI_BACKEND_WATCH_READY||!DATA||!isAuthed())return;

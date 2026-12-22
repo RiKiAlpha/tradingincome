@@ -1718,7 +1718,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.89';
+var RIKI_APP_VERSION='V2.0.89.1';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -5485,6 +5485,23 @@ function rikiBetaAdoptAuthoritativeRisk_(j){
   if(typeof rikiScreenReapplyPortfolioOverlay_==='function')rikiScreenReapplyPortfolioOverlay_();
   return j;
 }
+// The import endpoint already recalculates PM risk. Adopt that validated
+// response once, rather than spending a second set of live quote requests.
+function rikiBetaTosImportResultV289_(j){
+  var skipped=((j.calibration||{}).skippedTickers||[]),note=skipped.length?' · TOS beta skipped: '+skipped.join(', '):'';
+  RIKI_PM_SETTINGS_LOCAL=j.settings||((j.pmRisk||{}).settings)||RIKI_PM_SETTINGS_LOCAL;
+  if(j.riskRefreshWarning){
+    RIKI_V265_RISK_STALE=true;
+    RIKI_V265_MONITOR_REASON=RIKI_V265_MONITOR_REASON||'Risk refresh unavailable; prior risk is not current.';
+    RIKI_V265_MONITOR_ERROR=String(j.riskRefreshWarning);
+    rikiV265RenderMonitoring_();if(DATA)renderAll(DATA);
+    return 'TOS backup saved'+note+' · PM refresh unavailable: '+j.riskRefreshWarning;
+  }
+  if(!j.pmRisk)throw Error('TOS backup saved, but PM snapshot unavailable');
+  // An overlapping scheduled refresh must not be overwritten by older data.
+  if(Number(((DATA||{}).pmRisk||{}).capturedMs||0)<=Number(j.pmRisk.capturedMs||0))rikiBetaAdoptAuthoritativeRisk_(j);
+  return 'TOS backup saved'+note;
+}
 function rikiBetaRefreshRiskAuthoritative_(opts){
   opts=opts||{};
   if(RIKI_BETA_AUTHORITATIVE_REFRESH_PROMISE){rikiBetaSyncRiskRefreshUi_();return RIKI_BETA_AUTHORITATIVE_REFRESH_PROMISE;}
@@ -5692,6 +5709,7 @@ function r4Controls(box,risk,d){
     var tosMain=count?(count+' stored betas'):'Not loaded',tosMeta=[];
     if(stored)tosMeta.push('stored '+stored+' ET');else if(exportAt)tosMeta.push('export '+exportAt);
     if(low&&low.length)tosMeta.push('review '+low.join(', '));
+    var skipped=c.skippedTickers||tc.skippedTickers||[];if(skipped.length)tosMeta.push('skipped '+skipped.join(', '));
     status.innerHTML='<div class="r4-tos-strip"><span>TOS backup</span><strong>'+escHtml(tosMain)+'</strong><small>'+escHtml(tosMeta.join(' · ')||(count?'Temporary fallback only':'Optional validation / fallback'))+'</small></div>';
   }
   paintStatus();
@@ -5725,11 +5743,8 @@ function r4Controls(box,risk,d){
     reader.onload=function(){
       rikiPmPost_('pmSaveEpr',{op:'tosImport',csvText:String(reader.result||'')}).then(function(j){
         if(!j||j.success===false)throw Error((j&&j.error)||'TOS beta import failed');
-        RIKI_PM_SETTINGS_LOCAL=j.settings||((j.pmRisk||{}).settings)||RIKI_PM_SETTINGS_LOCAL;
-        var cc=(j.calibration||{}).calibratedTickerCount||((j.pmRisk||{}).betaCalibration||{}).calibratedTickerCount||0;
-        return rikiBetaRefreshRiskAuthoritative_({reason:'TOS_TEMP_OVERRIDE_REFRESH'}).then(function(){
-          toast('TOS temporary fallback stored · '+cc+' tickers · authoritative risk refreshed',4400);
-        });
+        importBtn.disabled=false;importBtn.textContent='Upload CSV';
+        toast(rikiBetaTosImportResultV289_(j),7000);
       }).catch(function(e){importBtn.disabled=false;importBtn.textContent='Upload CSV';toast(errMsg(e),7000);});
     };
     reader.onerror=function(){importBtn.disabled=false;importBtn.textContent='Upload CSV';toast('Could not read CSV',5000);};
@@ -6066,11 +6081,10 @@ function rikiPmBlockedTosRecovery_(box){
       rikiPmPost_('pmSaveEpr',{op:'tosImport',csvText:csv}).then(function(j){
         if(!j||j.success===false)throw Error((j&&j.error)||'TOS calibration import rejected');
         uploaded=true;
-        RIKI_PM_SETTINGS_LOCAL=j.settings||((j.pmRisk||{}).settings)||RIKI_PM_SETTINGS_LOCAL;
-        message('Calibration saved. Recalculating authoritative PM risk…',false);
-        return rikiBetaRefreshRiskAuthoritative_({reason:'TOS_TEMP_OVERRIDE_REFRESH'});
-      }).then(function(){
-        toast(rikiPmProvisionalBetaV263_(DATA.pmRisk)?'TOS saved · another ticker still uses provisional Yahoo beta':'TOS beta updated · full PM risk refreshed',4000);
+        var result=rikiBetaTosImportResultV289_(j);
+        btn.disabled=false;btn.textContent='Upload CSV & refresh risk';
+        message(result,!!j.riskRefreshWarning);
+        toast(result,7000);
       }).catch(function(e){
         message((uploaded?'Calibration saved, but PM risk refresh still blocked: ':'TOS import failed: ')+errMsg(e),true);
         btn.disabled=false;btn.textContent='Upload CSV & refresh risk';

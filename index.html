@@ -1176,6 +1176,7 @@ body.churner-mode .pos-sort-btn.active.asc .pos-sort-caret::before,body.churner-
 .scr-v19-account.on{border-color:var(--blue);color:var(--text);background:rgba(75,158,255,.15)}
 .scr-v19-account small{display:block;font-size:8px;margin-top:3px;color:var(--text3)}
 .scr-v19-controls{display:flex;flex-wrap:wrap;gap:12px}.scr-v19-controls label{font-size:9px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.scr-v19-controls select{padding:5px;border:1px solid var(--border);border-radius:6px;background:var(--bg3);color:var(--text)}
 .scr-v19-controls input{width:64px;padding:5px;border:1px solid var(--border);border-radius:6px;background:var(--bg3);color:var(--text)}
 .scr-v19-help{font-size:9px;line-height:1.45;color:var(--text3);margin-top:9px}
 .scr-qty strong,.scr-net{font-weight:800;color:var(--green)}.scr-qty small{display:block;font-size:8px;color:var(--text3)}
@@ -1719,7 +1720,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.90';
+var RIKI_APP_VERSION='V2.0.91';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -2342,11 +2343,12 @@ function rikiV265RenderMonitoring_(){
     (funds.accounts||[]).forEach(function(a){html+='<div>'+escHtml(a.account)+' · available funds '+rikiV265Money_(a.availableFunds)+'</div>';});
     }
     if(m.pmRisk&&m.riskStatus!=='UNAVAILABLE'&&m.riskStatus!=='PENDING'){
-      html+='<div style="margin-top:6px;font-weight:600">'+(live?'PM model estimate':'Last PM estimate · STALE')+' · '+escHtml(m.pmRisk.capturedAtEt||m.positionsAtEt)+' ET · '+(m.riskStatus==='VERIFIED'?'beta verified':'provisional beta')+'</div>';
+      var riskAge=Date.now()-Number(m.pmRisk.capturedMs||0),riskLive=live&&m.riskStatus!=='STALE'&&riskAge>=0&&riskAge<=5*60*1000;
+      html+='<div style="margin-top:6px;font-weight:600">'+(riskLive?'PM model estimate':'Last PM estimate · STALE')+' · '+escHtml(m.pmRisk.capturedAtEt||m.positionsAtEt)+' ET · '+(m.riskStatus==='STALE'?'previous model':m.riskStatus==='VERIFIED'?'beta verified':'provisional beta')+'</div>';
       if(RIKI_V267_MONITOR_EXPANDED){
       (m.pmRisk.accounts||[]).forEach(function(a){
-        var stress=(a.stress||{}).dn20;
-        html+='<div>'+escHtml(a.account)+' · SPX −20% modeled loss '+rikiV265Money_(stress&&stress.loss)+' · Uniform −20% '+rikiV265Money_(a.uniformDown20&&a.uniformDown20.loss)+'</div>';
+        var stress=a.stress||{},parts=[['SPX +20%','up20'],['SPX +10%','up10'],['SPX −12%','dn12'],['SPX −20%','dn20']].map(function(k){return k[0]+' '+rikiV265Money_(stress[k[1]]&&stress[k[1]].loss);});
+        html+='<div>'+escHtml(a.account)+' · '+parts.join(' · ')+' · Uniform −20% '+rikiV265Money_(a.uniformDown20&&a.uniformDown20.loss)+'</div>';
       });
       html+='<div style="opacity:.8">Modeled stress only; not Schwab’s full margin calculation. No trade sizing from monitoring mode.</div>';
       if(Array.isArray(m.pmRisk.rows)){
@@ -2371,7 +2373,7 @@ function rikiV265RenderMonitoring_(){
 }
 function rikiV265RememberMonitoring_(){
   try{var stored=Object.assign({},RIKI_V265_MONITOR);
-    if(stored.pmRisk)stored.pmRisk={capturedAtEt:stored.pmRisk.capturedAtEt,accounts:stored.pmRisk.accounts,rows:stored.pmRisk.rows};
+    if(stored.pmRisk)stored.pmRisk={capturedMs:stored.pmRisk.capturedMs,capturedAtEt:stored.pmRisk.capturedAtEt,accounts:stored.pmRisk.accounts,rows:stored.pmRisk.rows};
     localStorage.setItem('riki_v265_monitor',JSON.stringify(stored));
   }catch(e){}
 }
@@ -2386,6 +2388,8 @@ function rikiV265StartMonitoring_(reason,manual){
   RIKI_V265_MONITOR_BUSY=true;RIKI_V265_MONITOR_LAST=Date.now();RIKI_V265_MONITOR_ERROR='';rikiV265RenderMonitoring_();
   return rikiV265Fetch_('v265Monitor',15000).then(function(j){
     if(!j||j.success!==true||!j.monitoring||j.monitoring.status!=='LIVE_BROKER'||!(Number(j.monitoring.positionsMs)>0))throw Error((j&&j.error)||'No verified broker snapshot');
+    var previousRisk=RIKI_V265_MONITOR&&RIKI_V265_MONITOR.pmRisk,previousStatus=RIKI_V265_MONITOR&&RIKI_V265_MONITOR.riskStatus;
+    if(!previousRisk||!(Number(previousRisk.capturedMs)>0)||['VERIFIED','PROVISIONAL','PARTIAL','STALE'].indexOf(previousStatus)<0)previousRisk=null;
     if(!RIKI_V265_MONITOR||Number(j.monitoring.positionsMs)>=Number(RIKI_V265_MONITOR.positionsMs))RIKI_V265_MONITOR=j.monitoring;
     RIKI_V265_MONITOR_OFFLINE=false;
     RIKI_V265_MONITOR.riskStatus='PENDING';
@@ -2399,7 +2403,7 @@ function rikiV265StartMonitoring_(reason,manual){
       if(br.authoritative!==true&&!rikiPmProvisionalReadyV263_(r.pmRisk)&&!(typeof rikiPmPartialReadyV273_==='function'&&rikiPmPartialReadyV273_(r.pmRisk)))throw Error('Model beta not verified');
       RIKI_V265_MONITOR.pmRisk=r.pmRisk;
       RIKI_V265_MONITOR.riskStatus=typeof rikiPmPartialReadyV273_==='function'&&rikiPmPartialReadyV273_(r.pmRisk)?'PARTIAL':br.authoritative===true&&br.verified===true?'VERIFIED':'PROVISIONAL';
-    }).catch(function(){RIKI_V265_MONITOR.riskStatus='UNAVAILABLE';})
+    }).catch(function(){if(previousRisk){RIKI_V265_MONITOR.pmRisk=previousRisk;RIKI_V265_MONITOR.riskStatus='STALE';}else RIKI_V265_MONITOR.riskStatus='UNAVAILABLE';})
     .finally(function(){rikiV265RememberMonitoring_();rikiV265RenderMonitoring_();});
   }).catch(function(e){RIKI_V265_MONITOR_OFFLINE=true;RIKI_V265_MONITOR_ERROR='Current broker data unavailable. '+errMsg(e);return null;})
   .finally(function(){RIKI_V265_MONITOR_BUSY=false;rikiV265RenderMonitoring_();});
@@ -6315,6 +6319,9 @@ function rikiV280IsVisible_(slot){if(!RIKI_V280_APPLIED)return slot==='a'||slot=
 
 function rikiV271CreateScreen_(slot){
 var secondary=slot!=='a',suffix=secondary?'_'+slot:'';
+var RIKI_V291_OVERRIDE=false;
+function rikiV291Guard_(normal,override){return override===true?.85:normal;}
+
 var RIKI_V271_RAW_ROWS=[],RIKI_V271_RUN_LABEL=null,RIKI_V271_RESULT_POLICY='',RIKI_V271_OVERLAY_SEQ=0,RIKI_V271_WORKER=null,RIKI_V271_WORK_PROMISE=null,RIKI_V271_DIRTY=false,RIKI_V271_RESTORED=false,RIKI_V271_VIEW_DIRTY=false;
 function rikiV271DomId_(id){return id==='screen-content'?(secondary?'screen-content-'+slot:'screen-content'):secondary?'riki-'+slot+'-'+id:id;}
 function rikiV271ScopedHtml_(html){return secondary?html.replace(/\bid="([^"]+)"/g,function(_,id){return 'id="'+rikiV271DomId_(id)+'"';}):html;}
@@ -6481,7 +6488,7 @@ function rikiScreenApplySettings_(s){var map={side:'scr-side',expiryMode:'scr-ex
 function rikiScreenToggleExpiryDate_(){var mode=(rikiScreenEl_('scr-exp')||{}).value,wrap=rikiScreenEl_('scr-expdate-wrap');if(wrap)wrap.style.display=mode==='DATE'?'flex':'none';}
 function rikiScreenStatus_(msg,tone){var el=rikiScreenEl_('scr-status');if(!el)return;el.className='scr-status'+(tone?' '+tone:'');el.textContent=msg||'';var compact=rikiScreenEl_('scr-v280-status');if(compact){compact.textContent=msg||'';compact.title=msg||'';compact.className='scr-v280-status'+(tone?' '+tone:'');}}
 function rikiScreenProgress_(p){var el=rikiScreenEl_('scr-progress-bar');if(el)el.style.width=Math.max(0,Math.min(100,p||0))+'%';var compact=rikiScreenEl_('scr-v280-progress');if(compact)compact.style.width=Math.max(0,Math.min(100,p||0))+'%';}
-function rikiScreenSetBusy_(b){RIKI_SCREEN_BUSY=!!b;var a=rikiScreenEl_('scr-scan'),r=rikiScreenEl_('scr-riki'),c=rikiScreenEl_('scr-clear'),e=rikiScreenEl_('scr-earnings'),stop=rikiScreenEl_('scr-stop');if(a){a.disabled=RIKI_SCREEN_BUSY;a.textContent=RIKI_SCREEN_BUSY?'Scanning…':'Scan Market';}if(r){r.disabled=RIKI_SCREEN_BUSY;r.textContent=RIKI_SCREEN_BUSY?'Scanning…':'RiKi Tickers Only';}if(c)c.disabled=RIKI_SCREEN_BUSY;if(e)e.disabled=RIKI_SCREEN_BUSY;if(stop){var canStop=!!(RIKI_SCREEN_BUSY&&RIKI_SCREEN_ACTIVE_SCAN);stop.style.display=canStop?'inline-flex':'none';stop.disabled=!canStop;}var runBtn=rikiScreenEl_('scr-v280-run'),stopBtn=rikiScreenEl_('scr-v280-stop');if(runBtn){runBtn.disabled=RIKI_SCREEN_BUSY;runBtn.textContent=RIKI_SCREEN_BUSY?'Scanning…':'Run';}if(stopBtn)stopBtn.disabled=!RIKI_SCREEN_BUSY;} 
+function rikiScreenSetBusy_(b){RIKI_SCREEN_BUSY=!!b;var a=rikiScreenEl_('scr-scan'),r=rikiScreenEl_('scr-riki'),c=rikiScreenEl_('scr-clear'),e=rikiScreenEl_('scr-earnings'),stop=rikiScreenEl_('scr-stop');if(a){a.disabled=RIKI_SCREEN_BUSY;a.textContent=RIKI_SCREEN_BUSY?'Scanning…':'Scan Market';}if(r){r.disabled=RIKI_SCREEN_BUSY;r.textContent=RIKI_SCREEN_BUSY?'Scanning…':'RiKi Tickers Only';}if(c)c.disabled=RIKI_SCREEN_BUSY;if(e)e.disabled=RIKI_SCREEN_BUSY;if(stop){var canStop=!!(RIKI_SCREEN_BUSY&&RIKI_SCREEN_ACTIVE_SCAN);stop.style.display=canStop?'inline-flex':'none';stop.disabled=!canStop;}var runBtn=rikiScreenEl_('scr-v280-run'),stopBtn=rikiScreenEl_('scr-v280-stop');if(runBtn){runBtn.disabled=RIKI_SCREEN_BUSY;runBtn.textContent=RIKI_SCREEN_BUSY?'Scanning…':'Run';}if(stopBtn)stopBtn.disabled=!RIKI_SCREEN_BUSY;var override=rikiScreenEl_('scr-v291-guard');if(override)override.disabled=RIKI_SCREEN_BUSY;} 
 function rikiScreenAssertActive_(run){if(RIKI_SCREEN_ACTIVE_SCAN!==run||run.cancelled){var e=Error('Scan stopped');e.name='AbortError';throw e;}}
 function rikiScreenStop_(){var run=RIKI_SCREEN_ACTIVE_SCAN;if(!run)return;run.cancelled=true;RIKI_SCREEN_ACTIVE_SCAN=null;rikiV271CancelWorker_();if(run.controller)try{run.controller.abort();}catch(e){}RIKI_SCREEN_LAST_PROBE=run.previousProbe;RIKI_SCREEN_LAST_META=run.previousMeta;RIKI_SCREEN_LAST_POST=run.previousPost;RIKI_V271_RUN_LABEL=run.previousLabel;rikiV280Header_();rikiScreenSetBusy_(false);rikiScreenProgress_(0);rikiScreenStatus_('Scan stopped · previous results preserved. Correct the inputs and scan again.');}
 function rikiScreenCurrentPmRisk_(){return rikiScreenBestPmRisk_();}
@@ -6807,7 +6814,19 @@ function rikiScreenAddExclusion_(t){if(RIKI_SCREEN_BUSY){rikiScreenStatus_('Stop
 function rikiScreenRemoveExclusion_(t){var xs=rikiScreenExcluded_().filter(function(x){return x!==String(t||'').toUpperCase();});var ex=rikiScreenEl_('scr-exclude');if(ex)ex.value=xs.join(', ');rikiScreenSaveSettings_(rikiScreenReadControls_());rikiScreenRenderManualExclusions_();}
 function rikiScreenRenderExcludedPanel_(post,meta){var p=rikiScreenEl_('scr-excluded-panel'),chips=rikiScreenEl_('scr-auto-excluded');if(!p||!chips)return;var xs=(post&&post.excluded)||[],manual=rikiScreenExcluded_(),html='';manual.forEach(function(t){html+='<span class="scr-chip manual">'+rikiScreenEscape_(t)+' · manual</span>';});xs.forEach(function(x){html+='<span class="scr-chip auto">'+rikiScreenEscape_(x.ticker)+' · '+rikiScreenEscape_(x.reason)+'</span>';});chips.innerHTML=html;p.style.display=html?'block':'none';}
 function rikiV289HistoryLabel_(r){if(!r||!r.yahooHistoryWarning)return '';return '<span class="scr-er-unverified" title="'+rikiScreenEscape_(r.yahooHistoryWarning+(r.yahooHistoryDate?' · '+r.yahooHistoryDate:''))+'" style="display:block;font-size:9px;color:#eab308;white-space:nowrap">'+rikiScreenEscape_(r.yahooHistoryWarning)+'</span>';}
-function rikiScreenRenderProbeDiag_(probe,post){var d=rikiScreenEl_('scr-detail');if(!d||!probe)return;var x=probe.diagnostics||{},sum=(probe.tickerSummaries||[]),errs=sum.filter(function(z){return z&&!z.ok;}).slice(0,8),txt='<b>Scan diagnostics</b><br>'+Number(x.processed||0)+' underlying chains probed'+(x.candidateCount?' of '+Number(x.candidateCount)+' coarse liquid candidates':'')+' · '+Number(x.hitTickerCount||0)+' ticker(s) had quoted premium · '+Number(x.bandContracts||0)+' contracts were in the requested OTM band · '+Number(x.bidPass||0)+' met the bid filter · '+Number(x.qualifyingContracts||0)+' met bid/OI.';if(x.stoppedEarly)txt+='<br>Market scan stopped after reaching '+Number(x.targetHits||0)+' premium-bearing tickers.';if(post&&post.v290DisplayCapped)txt+='<br>Ranked '+Number(post.v290DisplayCapped)+' qualifying contracts; top 400 retained for display.';if(errs.length)txt+='<br><span class="scr-neg">Chain errors:</span> '+errs.map(function(z){return rikiScreenEscape_(z.ticker+': '+z.error);}).join(' · ');if(post&&post.excluded&&post.excluded.length)txt+='<br><span class="scr-note">Premium found but excluded:</span> '+post.excluded.slice(0,14).map(function(z){return rikiScreenEscape_(z.ticker+' ('+z.reason+')');}).join(' · ');if(post&&post.monthlyYahoo){var h=post.monthlyYahoo;txt+='<br><span class="scr-note">Yahoo history: '+rikiScreenEscape_(h.verifiedDay||'not verified')+(h.counts?' · '+h.counts.fetched+'/'+h.counts.requested+' fetched':'')+(h.warning?' · '+rikiScreenEscape_(h.warning):'')+' · no live Yahoo requests</span>';}d.innerHTML=txt;}
+function rikiV291ExpiryDiagnostics_(probe,post){
+ if(!probe||probe.fullWeekV290!==true)return '';
+ var from=String(probe.rangeFromV290||''),end=String(probe.requestedExpiry||''),valid=/^\d{4}-\d{2}-\d{2}$/;
+ if(!valid.test(from)||!valid.test(end))return '';
+ var a=Date.parse(from+'T00:00:00Z'),b=Date.parse(end+'T00:00:00Z'),day=86400000;
+ if(!isFinite(a)||!isFinite(b)||b<a||b-a>6*day||new Date(a).toISOString().slice(0,10)!==from||new Date(b).toISOString().slice(0,10)!==end)return '';
+ var counts=Object.create(null);
+ for(var t=a;t<=b;t+=day)counts[new Date(t).toISOString().slice(0,10)]=[0,0];
+ (probe.contracts||[]).forEach(function(r){if(r&&counts[r.expiry])counts[r.expiry][0]++;});
+ ((post&&post.rows)||[]).forEach(function(r){if(r&&counts[r.expiry])counts[r.expiry][1]++;});
+ return 'Expiry matches (bid/OI → ranked): '+Object.keys(counts).map(function(d){return d.slice(5).replace('-','/')+' '+counts[d][0]+' → '+counts[d][1];}).join(' · ');
+}
+function rikiScreenRenderProbeDiag_(probe,post){var d=rikiScreenEl_('scr-detail');if(!d||!probe)return;var x=probe.diagnostics||{},sum=(probe.tickerSummaries||[]),errs=sum.filter(function(z){return z&&!z.ok;}).slice(0,8),txt='<b>Scan diagnostics</b><br>'+Number(x.processed||0)+' underlying chains probed'+(x.candidateCount?' of '+Number(x.candidateCount)+' coarse liquid candidates':'')+' · '+Number(x.hitTickerCount||0)+' ticker(s) had quoted premium · '+Number(x.bandContracts||0)+' contracts were in the requested OTM band · '+Number(x.bidPass||0)+' met the bid filter · '+Number(x.qualifyingContracts||0)+' met bid/OI.';var expiryDiag=rikiV291ExpiryDiagnostics_(probe,post);if(expiryDiag)txt+='<br><span class="scr-note">'+rikiScreenEscape_(expiryDiag)+'</span>';if(x.stoppedEarly)txt+='<br>Market scan stopped after reaching '+Number(x.targetHits||0)+' premium-bearing tickers.';if(post&&post.v290DisplayCapped)txt+='<br>Ranked '+Number(post.v290DisplayCapped)+' qualifying contracts; top 400 retained for display.';if(errs.length)txt+='<br><span class="scr-neg">Chain errors:</span> '+errs.map(function(z){return rikiScreenEscape_(z.ticker+': '+z.error);}).join(' · ');if(post&&post.excluded&&post.excluded.length)txt+='<br><span class="scr-note">Premium found but excluded:</span> '+post.excluded.slice(0,14).map(function(z){return rikiScreenEscape_(z.ticker+' ('+z.reason+')');}).join(' · ');if(post&&post.monthlyYahoo){var h=post.monthlyYahoo;txt+='<br><span class="scr-note">Yahoo history: '+rikiScreenEscape_(h.verifiedDay||'not verified')+(h.counts?' · '+h.counts.fetched+'/'+h.counts.requested+' fetched':'')+(h.warning?' · '+rikiScreenEscape_(h.warning):'')+' · no live Yahoo requests</span>';}d.innerHTML=txt;}
 
 function rikiV290WeekWindow_(settings,now,weeks){
  var chosen=settings.expiryMode==='DATE'?settings.specificExpiry:rikiV280WeeklyExpiry_(now,settings.expiryMode==='NEXT',weeks);
@@ -6823,7 +6842,7 @@ function rikiV290ExpiryTag_(r,label){
  if(!label||!label.fullWeek||r.expiry===label.expiry||!/^\d{4}-\d{2}-\d{2}$/.test(r.expiry||''))return '';
  return '<span class="scr-v290-expiry" title="Actual expiry '+rikiScreenEscape_(r.expiry)+'">'+r.expiry.slice(5).replace('-','/')+'</span> ';
 }
-function rikiV280Header_(settings){var title=rikiScreenEl_('scr-v280-title'),label=rikiScreenEl_('scr-v280-label');if(!title||!label)return;settings=settings||rikiScreenReadControls_();var expiry=rikiScreenResolveExpiry_(settings),expired=!!expiry&&expiry<rikiV280EtToday_(),side=settings.side||'PUT';title.textContent='Income Screener · '+(settings.fullWeek?rikiV290WeekLabel_(expiry):(expiry||'Choose expiry'))+' · '+side;title.className='scr-v280-title '+side.toLowerCase();var risk=(window.DATA||{}).pmRisk,provisional=(typeof rikiPmSizingEstimateLabelV273_==='function'&&rikiPmSizingEstimateLabelV273_(risk))||(rikiPmTravelIbitExceptionV266_(risk)?'Travel beta estimate':''),results=RIKI_V271_RUN_LABEL,pmUnavailable=!!(results&&RIKI_SCREEN_RESULTS.length&&!RIKI_SCREEN_RESULTS.some(function(r){return r.portfolioSizing&&r.portfolioSizing.qty&&!r.portfolioSizing.blocked;})),toolbox=results&&['30','40','50'].indexOf(String(results.eprMode))>=0?String(results.eprMode)+'%':'',actual=RIKI_SCREEN_RESULTS.length?Array.from(new Set(RIKI_SCREEN_RESULTS.map(function(x){return x.expiry;}))).join(' / '):results&&results.expiry,previous=!!(results&&((results.fullWeek?results.expiry:actual)!==expiry||!!results.fullWeek!==!!settings.fullWeek||results.side!==side||results.scope!==rikiV280Scope_()));label.textContent=(expired?'Expired date · choose another expiry · ':'')+(RIKI_SCREEN_SELECTED_ACCOUNT_V19||'Select portfolio account')+(provisional?' · PROVISIONAL OPPORTUNITY · '+provisional:'')+(previous?' · Previous scan: '+results.side+' '+(results.fullWeek?rikiV290WeekLabel_(results.expiry):actual)+' · '+(results.scope==='RIKI'?'RiKi':'Market'):'')+(pmUnavailable?' · PM sizing unavailable':'')+(toolbox?' · EPR toolbox '+toolbox:'');label.className='scr-v280-label'+(pmUnavailable||toolbox||provisional||expired||previous?' warn':'');var max=rikiScreenEl_('scr-v280-max');if(max)max.textContent=RIKI_V280_MAX===slot?'Restore':'Maximize';}
+function rikiV280Header_(settings){var title=rikiScreenEl_('scr-v280-title'),label=rikiScreenEl_('scr-v280-label');if(!title||!label)return;settings=settings||rikiScreenReadControls_();var expiry=rikiScreenResolveExpiry_(settings),expired=!!expiry&&expiry<rikiV280EtToday_(),side=settings.side||'PUT';title.textContent='Income Screener · '+(settings.fullWeek?rikiV290WeekLabel_(expiry):(expiry||'Choose expiry'))+' · '+side;title.className='scr-v280-title '+side.toLowerCase();var risk=(window.DATA||{}).pmRisk,provisional=(typeof rikiPmSizingEstimateLabelV273_==='function'&&rikiPmSizingEstimateLabelV273_(risk))||(rikiPmTravelIbitExceptionV266_(risk)?'Travel beta estimate':''),results=RIKI_V271_RUN_LABEL,pmUnavailable=!!(results&&RIKI_SCREEN_RESULTS.length&&!RIKI_SCREEN_RESULTS.some(function(r){return r.portfolioSizing&&r.portfolioSizing.qty&&!r.portfolioSizing.blocked;})),toolbox=results&&['30','40','50'].indexOf(String(results.eprMode))>=0?String(results.eprMode)+'%':'',actual=RIKI_SCREEN_RESULTS.length?Array.from(new Set(RIKI_SCREEN_RESULTS.map(function(x){return x.expiry;}))).join(' / '):results&&results.expiry,previous=!!(results&&((results.fullWeek?results.expiry:actual)!==expiry||!!results.fullWeek!==!!settings.fullWeek||results.side!==side||results.scope!==rikiV280Scope_()));label.textContent=(expired?'Expired date · choose another expiry · ':'')+(RIKI_SCREEN_SELECTED_ACCOUNT_V19||'Select portfolio account')+(provisional?' · PROVISIONAL OPPORTUNITY · '+provisional:'')+(previous?' · Previous scan: '+results.side+' '+(results.fullWeek?rikiV290WeekLabel_(results.expiry):actual)+' · '+(results.scope==='RIKI'?'RiKi':'Market'):'')+(pmUnavailable?' · PM sizing unavailable':'')+(toolbox?' · EPR toolbox '+toolbox:'')+(RIKI_V291_OVERRIDE?' · SPX 85% override':'');label.className='scr-v280-label'+(pmUnavailable||toolbox||provisional||expired||previous||RIKI_V291_OVERRIDE?' warn':'');var max=rikiScreenEl_('scr-v280-max');if(max)max.textContent=RIKI_V280_MAX===slot?'Restore':'Maximize';}
 function rikiV280Scope_(){var el=rikiScreenEl_('scr-v280-scope');return el&&el.value==='RIKI'?'RIKI':'MARKET';}
 function rikiV283ScopeUi_(scope){scope=scope==='RIKI'?'RIKI':'MARKET';var el=rikiScreenEl_('scr-v280-scope'),market=rikiScreenEl_('scr-v283-scope-market'),riki=rikiScreenEl_('scr-v283-scope-riki');if(el)el.value=scope;if(market)market.setAttribute('aria-pressed',String(scope==='MARKET'));if(riki)riki.setAttribute('aria-pressed',String(scope==='RIKI'));return scope;}
 function rikiV280SaveScope_(scope){scope=rikiV283ScopeUi_(scope);try{localStorage.setItem(RIKI_SCREEN_KEY+'_scope',scope);}catch(e){}rikiV280Header_();}
@@ -7017,7 +7036,7 @@ rikiScreenPmContext_=function(){
   if(rikiScreenN_(ar.uniformDown20.pnl)===null||!(Number(ar.uniformDown20.schwabLimit)>0))
     return{ready:false,account:ar,reason:'Missing uniform stress baseline'};
   return{ready:true,risk:risk,account:ar,accountName:ar.account,model:model,modelMatch:'exact',defs:defs,
-    baseline:base,guard:api.guard(risk),capturedMs:Number(risk.capturedMs),capturedAtEt:risk.capturedAtEt,
+    baseline:base,guard:rikiV291Guard_(api.guard(risk),RIKI_V291_OVERRIDE),standardGuard:api.guard(risk),capturedMs:Number(risk.capturedMs),capturedAtEt:risk.capturedAtEt,
     ageMs:age,stale:false,marketClosed:rikiRegularMarketClosed_(),travelIbitProvisional:rikiPmTravelIbitExceptionV266_(risk),betaEstimateLabel:typeof rikiPmSizingEstimateLabelV273_==='function'?rikiPmSizingEstimateLabelV273_(risk):''};
 };
 
@@ -7047,12 +7066,12 @@ function rikiScreenDirectionalMax_(name,before,after,limit){var eps=1e-10,baseBr
 function rikiScreenDirectionalMin_(name,before,after,minimum){var eps=1e-8,baseBreach=before<minimum-eps,ok=after>=minimum-eps||(baseBreach&&after>=before-eps),ratio=baseBreach&&after>=before-eps?0:(after<=0?999:minimum/after);return{name:name,ratio:ratio,ok:ok,baseBreach:baseBreach,worsens:baseBreach&&after<before-eps};}
 function rikiScreenLargestHeadUse_(a){var x=(a||[]).filter(Boolean);if(!x.length)return{name:'No material modeled consumption',usedPct:0,breached:false};x.sort(function(a,b){return(b.usedPct===Infinity?1e99:b.usedPct)-(a.usedPct===Infinity?1e99:a.usedPct);});return x[0];}
 function rikiScreenV19Eval_(r,ctx,p,q){
-  var api=rikiScreenPmApi_(),nlv=Number(ctx.model.netLiq),guard=ctx.guard,usage={},pressures=[],head=[];
+  var api=rikiScreenPmApi_(),nlv=Number(ctx.model.netLiq),guard=ctx.guard,standardGuard=ctx.standardGuard==null?guard:ctx.standardGuard,usage={},pressures=[],head=[];
   ctx.defs.forEach(function(d){var b=ctx.baseline[d.key],loss=Math.max(0,-(b.pnl+q*p.delta[d.key])),u=loss/b.limit;usage[d.key]={before:b.utilization,after:u,loss:loss,limit:b.limit};pressures.push(rikiScreenDirectionalMax_('SPX '+d.key,b.utilization,u,guard));head.push(rikiScreenHeadUse_('SPX '+d.key,b.utilization,u,guard));});
   var ubase=ctx.account.uniformDown20,ubefore=Math.max(0,-Number(ubase.pnl))/Number(ubase.schwabLimit),uloss=Math.max(0,-(Number(ubase.pnl)+q*p.uniformDelta)),uu=uloss/Number(ubase.schwabLimit),book=p.book||{legs:[]},units=rikiScreenSideUnits_(book,r.side),incUnits=Math.max(0,units.short+q-units.long)-units.netShort,shortBefore=p.baseReq/nlv,shortU=(p.baseReq+incUnits*p.req)/nlv,tickerBefore=p.tickerReq/nlv,tickerU=(p.tickerReq+incUnits*p.req)/nlv,maxTicker=RIKI_SCREEN_SIZING_V19.maxTickerPct/100;
-  pressures.push(rikiScreenDirectionalMax_('Uniform −20%',ubefore,uu,guard));head.push(rikiScreenHeadUse_('Uniform −20%',ubefore,uu,guard));pressures.push(rikiScreenDirectionalMax_('Net short '+r.side,shortBefore,shortU,guard));head.push(rikiScreenHeadUse_('Net short '+r.side,shortBefore,shortU,guard));pressures.push(rikiScreenDirectionalMax_(r.ticker+' concentration',tickerBefore,tickerU,maxTicker));head.push(rikiScreenHeadUse_(r.ticker+' concentration',tickerBefore,tickerU,maxTicker));
+  pressures.push(rikiScreenDirectionalMax_('Uniform −20%',ubefore,uu,standardGuard));head.push(rikiScreenHeadUse_('Uniform −20%',ubefore,uu,standardGuard));pressures.push(rikiScreenDirectionalMax_('Net short '+r.side,shortBefore,shortU,standardGuard));head.push(rikiScreenHeadUse_('Net short '+r.side,shortBefore,shortU,standardGuard));pressures.push(rikiScreenDirectionalMax_(r.ticker+' concentration',tickerBefore,tickerU,maxTicker));head.push(rikiScreenHeadUse_(r.ticker+' concentration',tickerBefore,tickerU,maxTicker));
   var beforeBook={spot:p.spot,equityQty:Number(book&&book.equityQty||0),legs:(book&&book.legs||[]).slice()},isPut=r.side==='PUT',beforePnr=Object.prototype.hasOwnProperty.call(p,'v271BeforePnr')?p.v271BeforePnr:(p.v271BeforePnr=api.pnr(beforeBook,nlv,isPut,ctx.risk)),beforeGap=beforePnr===null?null:beforePnr-p.epr,afterBook={spot:p.spot,equityQty:beforeBook.equityQty,legs:beforeBook.legs.slice()};if(q>0){var h=Object.assign({},p.hypo,{netQty:-q});afterBook.legs.push(h);}var pnr=api.pnr(afterBook,nlv,isPut,ctx.risk),gap=pnr===null?null:pnr-p.epr,noCrossGap=(isPut?99.9:1000)-p.epr,headBeforeGap=beforeGap===null?noCrossGap:beforeGap,headAfterGap=gap===null?noCrossGap:gap,beforePnrOK=headBeforeGap>=p.buffer-1e-8;pressures.push(rikiScreenDirectionalMin_('PNR / EPR cushion',headBeforeGap,headAfterGap,p.buffer));head.push(rikiScreenPnrHeadUse_(headBeforeGap,headAfterGap,p.buffer));pressures.sort(function(a,b){return b.ratio-a.ratio;});
-  return{safe:pressures.every(function(x){return x.ok;}),baseSafe:beforePnrOK&&ubefore<=guard+1e-10&&shortBefore<=guard+1e-10&&tickerBefore<=maxTicker+1e-10&&ctx.defs.every(function(d){return ctx.baseline[d.key].utilization<=guard+1e-10;}),baselineBreaches:pressures.filter(function(x){return x.baseBreach;}),usage:usage,uniformBefore:ubefore,uniform:uu,shortBefore:shortBefore,short:shortU,tickerBefore:tickerBefore,ticker:tickerU,pnrBefore:beforePnr,pnr:pnr,epr:p.epr,gapBefore:beforeGap,gap:gap,buffer:p.buffer,binding:pressures[0].name,headroom:rikiScreenLargestHeadUse_(head),net:q*(p.credit*100-RIKI_SCREEN_SIZING_V19.commission)};
+  return{safe:pressures.every(function(x){return x.ok;}),baseSafe:beforePnrOK&&ubefore<=standardGuard+1e-10&&shortBefore<=standardGuard+1e-10&&tickerBefore<=maxTicker+1e-10&&ctx.defs.every(function(d){return ctx.baseline[d.key].utilization<=guard+1e-10;}),baselineBreaches:pressures.filter(function(x){return x.baseBreach;}),usage:usage,uniformBefore:ubefore,uniform:uu,shortBefore:shortBefore,short:shortU,tickerBefore:tickerBefore,ticker:tickerU,pnrBefore:beforePnr,pnr:pnr,epr:p.epr,gapBefore:beforeGap,gap:gap,buffer:p.buffer,binding:pressures[0].name,headroom:rikiScreenLargestHeadUse_(head),net:q*(p.credit*100-RIKI_SCREEN_SIZING_V19.commission)};
 }
 // RIKI_V2_0_27_COMPARABLE_PNR_EFFICIENCY
 // Fast proportional-basket capacity attribution for the Screener.  It uses the
@@ -7155,7 +7174,7 @@ rikiScreenApplyPortfolioOverlay_=function(rows){
     closed=rikiRegularMarketClosed_(),riskFresh=Number(risk&&risk.capturedMs)>0&&(closed||Date.now()-Number(risk.capturedMs)<40*60000),
     scanFresh=rows.every(function(r){return Number(r.marketScanMs)>0&&(closed||Date.now()-Number(r.marketScanMs)<40*60000);}),
     selected=rikiScreenV216SizingSet_(rows),policyKey=rikiScreenPmPolicyKeyV266_(risk),
-    fingerprint=JSON.stringify([policyKey,(risk||{}).capturedMs,closed,riskFresh,scanFresh,RIKI_SCREEN_SIZING_V19,selected.count,rows.map(function(r){
+    fingerprint=JSON.stringify([policyKey,(risk||{}).capturedMs,closed,riskFresh,scanFresh,RIKI_SCREEN_SIZING_V19,RIKI_V291_OVERRIDE,selected.count,rows.map(function(r){
       return[r.symbol,r.marketScanMs,r.epr,r.workingCredit,r.iv];})]);
   if(!RIKI_SCREEN_OVERLAY_CACHE_V19||RIKI_SCREEN_OVERLAY_CACHE_V19.key!==fingerprint){
     var byAccount={},available=accounts.length?accounts:[{account:prior||'Account 1'}];
@@ -7233,9 +7252,13 @@ rikiScreenInit_=function(){rikiScreenV19OldInit_();var root=rikiScreenEl_('scree
   var panel=document.createElement('div');panel.id=rikiV271DomId_('scr-v19-accounts');panel.className='scr-v19-accounts';
   panel.innerHTML=rikiV271ScopedHtml_('<div class="scr-v19-header"><b>Portfolio account</b><span id="scr-v19-age"></span></div><div id="scr-v19-switch"></div>'+
     '<div class="scr-v19-controls"><label>Open commission / contract $ <input id="scr-v19-fee" type="number" min="0" max="10" step="0.01" value="'+RIKI_SCREEN_SIZING_V19.commission+'"></label>'+
-    '<label>Max ticker net short req / NLV % <input id="scr-v19-conc" type="number" min="1" max="100" step="1" value="'+RIKI_SCREEN_SIZING_V19.maxTickerPct+'"></label></div>'+
+    '<label>Max ticker net short req / NLV % <input id="scr-v19-conc" type="number" min="1" max="100" step="1" value="'+RIKI_SCREEN_SIZING_V19.maxTickerPct+'"></label><label title="Screener only; normal PNR/EPR, uniform and net-short limits remain unchanged">SPX risk ceiling <select id="scr-v291-guard"><option value="normal">Normal</option><option value="override">85% override</option></select></label></div>'+
     '<div class="scr-v19-help">Target = 80% of modeled max · Conservative = 50% · PNR $/1% and SPX $/1K show current → after Suggested Add · No orders.</div>');
   var status=rikiScreenEl_('scr-status');status.parentNode.insertBefore(panel,status);
+  var override=rikiScreenEl_('scr-v291-guard');
+  if(override){override.value=RIKI_V291_OVERRIDE?'override':'normal';override.disabled=RIKI_SCREEN_BUSY;
+    override.onchange=function(){if(RIKI_SCREEN_BUSY){override.value=RIKI_V291_OVERRIDE?'override':'normal';return;}RIKI_V291_OVERRIDE=override.value==='override';RIKI_SCREEN_OVERLAY_CACHE_V19=null;rikiV280Header_();rikiV271Reapply_('guard');};}
+
   ['scr-v19-fee','scr-v19-conc'].forEach(function(id){rikiScreenEl_(id).onchange=function(){var fee=Number(rikiScreenEl_('scr-v19-fee').value),conc=Number(rikiScreenEl_('scr-v19-conc').value);
     if(!(fee>=0&&fee<=10&&conc>=1&&conc<=100)){rikiScreenStatus_('Commission must be $0–$10 and ticker limit 1–100%.','err');return;}
     RIKI_SCREEN_SIZING_V19={commission:fee,maxTickerPct:conc};if(!secondary)window.RIKI_SCREEN_SIZING_V19=RIKI_SCREEN_SIZING_V19;try{localStorage.setItem(RIKI_SCREEN_SIZING_KEY_V19,JSON.stringify(RIKI_SCREEN_SIZING_V19));}catch(e){}
@@ -7337,7 +7360,7 @@ function rikiV271WorkerSource_(){
 }
 function rikiV271Policy_(rows){
  var risk=rikiScreenCurrentPmRisk_(),closed=rikiRegularMarketClosed_(),items=rows||RIKI_V271_RAW_ROWS,now=Date.now(),scanFresh=(items||[]).every(function(r){return Number(r.marketScanMs)>0&&(closed||now-Number(r.marketScanMs)<40*60000);}),d=window.DATA||{};
- return JSON.stringify([rikiScreenPmPolicyKeyV266_(risk),Number(risk&&risk.capturedMs||0),closed,rikiV280EtToday_(),closed||now-Number(risk&&risk.capturedMs||0)<40*60000,scanFresh,RIKI_SCREEN_SIZING_V19,RIKI_PM_SETTINGS_LOCAL||null,d.v5DataRefreshMs||d._savedMs||0]);
+ return JSON.stringify([rikiScreenPmPolicyKeyV266_(risk),Number(risk&&risk.capturedMs||0),closed,rikiV280EtToday_(),closed||now-Number(risk&&risk.capturedMs||0)<40*60000,scanFresh,RIKI_SCREEN_SIZING_V19,RIKI_V291_OVERRIDE,RIKI_PM_SETTINGS_LOCAL||null,d.v5DataRefreshMs||d._savedMs||0]);
 }
 function rikiV271QuoteOnly_(rows,reason){
  return (rows||[]).map(function(r){var q=Object.assign({},r);q.baseScore=rikiScreenN_(q.baseScore,rikiScreenN_(q.score,0));q.score=q.baseScore;q.opportunityScore=null;q.portfolioAvailable=false;q.portfolioBlocked=true;q.portfolioSizing={blocked:true,deferred:true,reason:reason};return q;});

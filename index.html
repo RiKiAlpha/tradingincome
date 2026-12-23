@@ -1720,7 +1720,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.91';
+var RIKI_APP_VERSION='V2.0.92';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -2309,6 +2309,48 @@ var RIKI_V265_MONITOR=null,RIKI_V265_MONITOR_REASON='',RIKI_V265_MONITOR_ERROR='
 var RIKI_V265_STATUS_BUSY=false,RIKI_V265_STATUS_LAST=0,RIKI_V265_NOTICE_STARTED=0,RIKI_V265_ACCOUNTING_BUSY=false;
 var RIKI_V265_MONITOR_LAST=0,RIKI_V265_MONITOR_OFFLINE=false,RIKI_V265_CHURNER_VISIBLE=false;
 var RIKI_V265_RISK_STALE=false;
+var RIKI_V292_RISK_ERROR='',RIKI_V292_RISK_WATERMARK=0,RIKI_V292_LAST_VERIFIED_RISK=null;
+// A risk refresh failure is not an accounting failure. Keep only read-only
+// fields from the most recent fully verified PM snapshot, never a sizing model.
+function rikiV292RememberVerifiedRisk_(risk){
+ try{
+  var b=(risk&&risk.betaRuntime)||{},ms=Number(risk&&risk.capturedMs||0);
+  if(!risk||!(ms>0)||!isFinite(ms)||ms>Date.now()+60000||RIKI_V292_LAST_VERIFIED_RISK&&ms<=RIKI_V292_LAST_VERIFIED_RISK.capturedMs||
+     risk.error||risk.publishCheck&&risk.publishCheck.success===false||b.authoritative!==true||b.verified!==true||b.serverComputed!==true||b.coverageComplete!==true||b.provisional!==false||
+     !risk.localModel||!Array.isArray(risk.accounts)||risk.accounts.length!==2||!Array.isArray(risk.rows)||!rikiPmBetaIntegrity_(risk).ok)return;
+  function n(v){return v==null||v===''||!isFinite(Number(v))?null:Number(v);}
+  RIKI_V292_LAST_VERIFIED_RISK={capturedMs:ms,capturedAtEt:String(risk.capturedAtEt||'unknown'),accounts:risk.accounts.map(function(a){
+    var z=a.stress||{};return{account:String(a.account||''),losses:['up20','up10','dn12','dn20'].map(function(k){return n(z[k]&&z[k].loss);})};
+  }),rows:risk.rows.map(function(r){return{account:String(r.account||''),ticker:String(r.ticker||''),downPnr:n(r.downPnr),downEpr:n(r.downEpr),upPnr:n(r.upPnr),upEpr:n(r.upEpr)};})};
+ }catch(ignore){} // Diagnostic only; never interrupt the dashboard.
+}
+function rikiV292MarkRiskStale_(message){
+  var risk=DATA&&DATA.pmRisk;
+  rikiV292RememberVerifiedRisk_(risk);
+  var ms=Number(risk&&risk.capturedMs||0);if(isFinite(ms)&&ms>0)RIKI_V292_RISK_WATERMARK=Math.max(RIKI_V292_RISK_WATERMARK,ms);
+  RIKI_V265_RISK_STALE=true;RIKI_V292_RISK_ERROR=String(message||'Risk refresh unavailable');
+  if(DATA)renderAll(DATA);
+}
+function rikiV292RecoverRisk_(risk){
+ try{
+  if(!RIKI_V265_RISK_STALE)return;
+  var b=(risk&&risk.betaRuntime)||{},ms=Number(risk&&risk.capturedMs||0);
+  if(!risk||!isFinite(ms)||ms<=RIKI_V292_RISK_WATERMARK||ms>Date.now()+60000||risk.error||risk.publishCheck&&risk.publishCheck.success===false)return;
+  // Preserve the existing partial and provisional UI/sizing gates. A partial
+  // recovery is fresh but NOT sizing-ready; those independent gates still apply.
+  var complete=b.authoritative===true&&b.verified===true&&b.serverComputed===true&&b.coverageComplete===true&&risk.localModel&&Array.isArray(risk.accounts)&&risk.accounts.length===2&&rikiPmBetaIntegrity_(risk).ok;
+  if(!complete&&!rikiPmProvisionalReadyV263_(risk)&&!rikiPmPartialReadyV273_(risk))return;
+  RIKI_V265_RISK_STALE=false;RIKI_V292_RISK_ERROR='';RIKI_V292_RISK_WATERMARK=0;
+ }catch(ignore){} // A malformed risk payload cannot clear the stale flag.
+}
+function rikiV292StaleRiskHtml_(){
+  var r=RIKI_V292_LAST_VERIFIED_RISK;if(!r)return '';
+  var names=['SPX +20%','SPX +10%','SPX −12%','SPX −20%'];
+  function pct(v){return v==null?'—':Math.abs(v).toFixed(1)+'%';}
+  return '<details class="r4-result" style="margin:12px 16px;color:var(--text2)"><summary>Last verified PM · STALE · '+escHtml(r.capturedAtEt)+' ET</summary><div class="ssub">Historical estimates only. Not current risk or sizing clearance.</div>'+
+    r.accounts.map(function(a){return '<div class="ssub" style="padding:6px 0">'+escHtml(a.account)+' · '+a.losses.map(function(v,i){return names[i]+' '+rikiV265Money_(v);}).join(' · ')+'</div>';}).join('')+
+    '<details><summary>Historical ticker PNR / EPR</summary>'+r.rows.map(function(x){return '<div class="ssub">'+escHtml(x.account+' · '+x.ticker)+' · PUT '+pct(x.downPnr)+' / '+pct(x.downEpr)+' · CALL '+pct(x.upPnr)+' / '+pct(x.upEpr)+'</div>';}).join('')+'</details></details>';
+}
 function rikiV265Fetch_(action,timeout){
   var ctl=typeof AbortController==='function'?new AbortController():null,timer;
   var opts={cache:'no-store'};if(ctl)opts.signal=ctl.signal;
@@ -2997,6 +3039,7 @@ function rikiHfRefreshV262_(d){
 }
 
 function renderAll(d){
+rikiV292RememberVerifiedRisk_(DATA&&DATA.pmRisk);rikiV292RememberVerifiedRisk_(d&&d.pmRisk);
 DATA=d;rikiV271ObserveTabPolicy_();++RIKI_V271_DATA_REV;
 rikiV265RenderMonitoring_();
 updateModeUI();
@@ -4440,7 +4483,7 @@ return d;
 function rikiRenderFreshData_(d, flash){
 if(!d) return;
 if(d.tokenExpired){ showTokenExpired(); return; }
-if(d.pmRisk&&!rikiScreenPmServerFailure_(d.pmRisk)&&Number(d.pmRisk.capturedMs||0)>Number(DATA&&DATA.pmRisk&&DATA.pmRisk.capturedMs||0))RIKI_V265_RISK_STALE=false;
+if(d.pmRisk&&Number(d.pmRisk.capturedMs||0)>Number(DATA&&DATA.pmRisk&&DATA.pmRisk.capturedMs||0))rikiV292RecoverRisk_(d.pmRisk);
 d = rikiPrepareIncomingData_(d);
 rikiTravelRemember_(d.pmRisk);
 renderAll(d);
@@ -5002,7 +5045,7 @@ window.rikiPmTickerBadge_=function(ticker,d,account){
 };
 window.rikiPmRows_=function(ticker,d){return ['Account 1','Account 2'].map(function(account){return r4PmRow(ticker,d,account);}).filter(Boolean);};
 window.rikiPmRiskDetail_=function(ticker,d){
-  if(RIKI_V265_MONITOR_REASON||RIKI_V265_RISK_STALE)return '<div class="pm-risk-detail">Current risk is not certified for sizing. See the monitoring panel for separately dated estimates.</div>';
+  if(RIKI_V265_MONITOR_REASON||RIKI_V265_RISK_STALE)return '<div class="pm-risk-detail">Current risk is not certified for sizing. See '+(RIKI_V265_RISK_STALE?'Risk Lab':'the monitoring panel')+' for separately dated estimates.</div>';
   var risk=((d||window.DATA||{}).pmRisk)||{};
   if(rikiPmProvisionalBetaV263_(risk))return '<div class="pm-risk-detail"><b>Provisional PM estimate</b><div class="pm-risk-line warn">Yahoo beta fallback active · see Risk Lab for the current estimate.</div></div>';
   if(!rikiPmBetaIntegrity_(risk).ok)return '<div class="pm-risk-detail"><b>PM risk unavailable</b><div class="pm-risk-line risk">Invalid beta in authoritative snapshot. Risk pressures and PNR are hidden; verify in Schwab/TOS.</div></div>';
@@ -5479,8 +5522,7 @@ function rikiBetaAdoptAuthoritativeRisk_(j){
     throw Error('Backend beta protection is not active. RiKi kept the prior risk snapshot.');
   }
   if(j.betaStatus&&j.betaStatus.success!==false&&Array.isArray(j.betaStatus.entries))rikiBetaSaveCache_(j.betaStatus);
-  RIKI_V265_RISK_STALE=false;
-  if(RIKI_V265_MONITOR_REASON==='Risk refresh unavailable; prior risk is not current.'){RIKI_V265_MONITOR_REASON='';RIKI_V265_MONITOR_ERROR='';rikiV265RenderMonitoring_();}
+  rikiV292RememberVerifiedRisk_(DATA&&DATA.pmRisk);rikiV292RecoverRisk_(j.pmRisk);
   DATA.pmRisk=j.pmRisk;
   rikiTravelRemember_(DATA.pmRisk);
   DATA.accountBuyingPower=j.accountBuyingPower||DATA.accountBuyingPower;
@@ -5496,13 +5538,10 @@ function rikiBetaTosImportResultV289_(j){
   var skipped=((j.calibration||{}).skippedTickers||[]),note=skipped.length?' · TOS beta skipped: '+skipped.join(', '):'';
   RIKI_PM_SETTINGS_LOCAL=j.settings||((j.pmRisk||{}).settings)||RIKI_PM_SETTINGS_LOCAL;
   if(j.riskRefreshWarning){
-    RIKI_V265_RISK_STALE=true;
-    RIKI_V265_MONITOR_REASON=RIKI_V265_MONITOR_REASON||'Risk refresh unavailable; prior risk is not current.';
-    RIKI_V265_MONITOR_ERROR=String(j.riskRefreshWarning);
-    rikiV265RenderMonitoring_();if(DATA)renderAll(DATA);
+    rikiV292MarkRiskStale_(j.riskRefreshWarning);
     return 'TOS backup saved'+note+' · PM refresh unavailable: '+j.riskRefreshWarning;
   }
-  if(!j.pmRisk)throw Error('TOS backup saved, but PM snapshot unavailable');
+  if(!j.pmRisk){rikiV292MarkRiskStale_('PM snapshot unavailable after TOS upload');return 'TOS backup saved'+note+' · PM snapshot unavailable';}
   // An overlapping scheduled refresh must not be overwritten by older data.
   if(Number(((DATA||{}).pmRisk||{}).capturedMs||0)<=Number(j.pmRisk.capturedMs||0))rikiBetaAdoptAuthoritativeRisk_(j);
   return 'TOS backup saved'+note;
@@ -5515,16 +5554,12 @@ function rikiBetaRefreshRiskAuthoritative_(opts){
     .then(function(j){
       if(j&&(j.success===false||(!rikiPmProvisionalReadyV263_(j.pmRisk)&&!(typeof rikiPmPartialReadyV273_==='function'&&rikiPmPartialReadyV273_(j.pmRisk))&&rikiScreenPmServerFailure_(j.pmRisk)))){
         var message=String(((j.pmRisk||{}).error)||j.error||'Risk refresh failed: authoritative backend unavailable');
-        // Keep the prior model timestamp, but never present it as live after a failed refresh.
-        RIKI_V265_MONITOR_OFFLINE=true;RIKI_V265_RISK_STALE=true;
-        RIKI_V265_MONITOR_REASON=RIKI_V265_MONITOR_REASON||'Risk refresh unavailable; prior risk is not current.';
-        RIKI_V265_MONITOR_ERROR=message;
-        rikiV265RenderMonitoring_();
+        // Preserve accounting state; the risk-only catch handles the failure.
         throw Error(message);
       }
       return rikiBetaAdoptAuthoritativeRisk_(j);
     })
-    .catch(function(e){RIKI_V265_RISK_STALE=true;RIKI_V265_MONITOR_REASON=RIKI_V265_MONITOR_REASON||'Risk refresh unavailable; prior risk is not current.';RIKI_V265_MONITOR_ERROR=errMsg(e);rikiV265RenderMonitoring_();if(DATA)renderAll(DATA);throw e;})
+    .catch(function(e){rikiV292MarkRiskStale_(errMsg(e));throw e;})
     .finally(function(){RIKI_BETA_AUTHORITATIVE_REFRESH_PROMISE=null;rikiBetaSyncRiskRefreshUi_();});
   rikiBetaSyncRiskRefreshUi_();
   return RIKI_BETA_AUTHORITATIVE_REFRESH_PROMISE;
@@ -6029,14 +6064,14 @@ function r4RenderLab(box,risk){
 function rikiPmBrokerOnlyFallbackHtml_(d){
   d=d||{};
   var risk=d.pmRisk||{},runtime=risk.betaRuntime||{},bp=d.accountBuyingPower||{};
-  var reason=String(risk.error||runtime.error||'The authoritative PM risk model is unavailable.');
+  var reason=String((RIKI_V265_RISK_STALE&&RIKI_V292_RISK_ERROR)||risk.error||runtime.error||'The authoritative PM risk model is unavailable.');
   var at=String(bp.capturedAtEt||'unknown');
   var rows=(Array.isArray(bp.accounts)?bp.accounts:[]).filter(function(a){return a&&a.isPortfolioMargin===true;});
   function money(v){return v===null||v===undefined||v===''||!isFinite(Number(v))?'Unavailable':r4Money(Number(v));}
   function metric(name,v){return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:9px"><span style="color:var(--text2)">'+name+'</span><strong>'+money(v)+'</strong></div>';}
   var html='<div class="r4-result" role="alert" style="border:1px solid var(--red);color:var(--text);padding:16px;margin:12px 16px;border-radius:12px;background:rgba(229,83,83,.11)"><strong style="color:var(--red)">'+(RIKI_V265_RISK_STALE?'RISK REFRESH UNAVAILABLE':RIKI_V265_MONITOR_REASON?'ACCOUNTING PENDING · PM SIZING PAUSED':'PM MODEL UNAVAILABLE')+'</strong>'+
     '<div class="ssub" style="margin-top:8px;color:var(--text2)">'+escHtml(reason)+'</div>'+
-    '<div class="ssub" style="margin-top:8px;color:var(--text2)">SPX stress, portfolio-margin headroom, PNR, What-if, and portfolio-aware sizing remain unavailable. No external beta has been installed or used for these calculations.</div></div>';
+    '<div class="ssub" style="margin-top:8px;color:var(--text2)">Current SPX stress, portfolio-margin headroom, PNR, What-if, and portfolio-aware sizing remain unavailable. No stale model is used for sizing.</div></div>'+rikiV292StaleRiskHtml_();
   if(!rows.length)return html+'<div class="r4-result">No broker account values are available in this data snapshot. Use Schwab/thinkorswim directly.</div>';
   html+='<div style="margin:18px 16px 10px"><strong>Broker account snapshot — informational only</strong><div class="ssub">Schwab account figures captured '+escHtml(at)+' ET; these are not SPX shock estimates or trading-risk clearance.</div></div><div class="r4-accounts-grid">';
   rows.forEach(function(a){
@@ -7017,7 +7052,7 @@ rikiScreenResolvePmModel_=function(risk,ar){
 };
 
 rikiScreenPmContext_=function(){
-  if(RIKI_V265_MONITOR_REASON||RIKI_V265_RISK_STALE)return{ready:false,reason:'Monitoring mode · reconcile accounting and refresh risk before sizing.'};
+  if(RIKI_V265_MONITOR_REASON||RIKI_V265_RISK_STALE)return{ready:false,reason:RIKI_V265_MONITOR_REASON?'Accounting pending · reconcile accounting and refresh risk before sizing.':'PM risk refresh unavailable · refresh Risk before sizing.'};
   if(rikiPmSizingBlockedV263_((window.DATA||{}).pmRisk))return{ready:false,reason:rikiPmAgedIbitV266_((window.DATA||{}).pmRisk).length?'IBIT TOS beta aged · enable Travel Mode for provisional estimates, or refresh TOS calibration.':'PM sizing disabled · provisional beta. Risk Lab monitoring remains available.'};
   var risk=rikiScreenCurrentPmRisk_(),ar=rikiScreenPmAccountRow_(risk);
   if(!rikiScreenPmSnapshotValid_(risk)||!ar)return{ready:false,reason:'Refresh Risk for one complete two-account snapshot'};

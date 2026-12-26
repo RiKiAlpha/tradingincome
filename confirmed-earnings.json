@@ -1,10 +1,32 @@
 {
   "schema": 1,
-  "checkedAt": "2026-12-19T13:10:30Z",
-  "through": "2027-01-01",
+  "checkedAt": "2026-12-26T02:39:30.308Z",
+  "through": "2027-01-08",
   "coverage": "complete",
-  "universeKey": "fnv1a32:26f3e673",
-  "events": [],
+  "universeKey": "fnv1a32:4c35e0cf",
+  "events": [
+    {
+      "ticker": "CAG",
+      "date": "2027-01-06",
+      "session": "BMO",
+      "confirmed": true,
+      "source": "https://www.conagrabrands.com/news-room/news-conagra-brands-to-release-fiscal-2027-second-quarter-earnings-on-january-6-2027-prn-122975"
+    },
+    {
+      "ticker": "STZ",
+      "date": "2027-01-06",
+      "session": "AMC",
+      "confirmed": true,
+      "source": "https://www.cbrands.com/blogs/press-releases/constellation-brands-to-report-third-quarter-fiscal-2027-financial-results-on-january-6-2027-after-market-close-and-host-conference-call-on-january-7-2027-at-8-00-am-et"
+    },
+    {
+      "ticker": "APLD",
+      "date": "2027-01-07",
+      "session": "AMC",
+      "confirmed": true,
+      "source": "https://ir.applieddigital.com/news-events/press-releases/detail/169/applied-digital-sets-fiscal-second-quarter-2027-conference"
+    }
+  ],
   "tickerCoverage": [
     {
       "ticker": "AA",
@@ -32,9 +54,9 @@
     },
     {
       "ticker": "AAPL",
-      "checkedAt": "2026-12-19T13:04:03Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/aapl-20261102.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/aapl-20261102.htm",
+      "checkedAt": "2026-12-26T02:37:47Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "ABBV",
@@ -92,9 +114,9 @@
     },
     {
       "ticker": "ADBE",
-      "checkedAt": "2026-12-19T13:04:13Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000177/adbe-20261209.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000177/adbe-20261209.htm",
+      "checkedAt": "2026-12-26T02:37:47Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "ADI",
@@ -158,9 +180,9 @@
     },
     {
       "ticker": "AGQ",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.proshares.com/resources/tax-and-filing-documents/k-1s-form-1065"
+      "source": "https://www.proshares.com/resources/tax-and-filing-documents/k-1s-form-1065",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "AI",
@@ -224,21 +246,21 @@
     },
     {
       "ticker": "AMD",
-      "checkedAt": "2026-12-19T13:04:03Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/amd-20261103.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/amd-20261103.htm",
+      "checkedAt": "2026-12-26T02:37:47Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "AMDL",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://graniteshares.com/media/rbdhcpdb/graniteshares-etf-trust-s-l-20251231.pdf"
+      "source": "https://graniteshares.com/media/rbdhcpdb/graniteshares-etf-trust-s-l-20251231.pdf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "AMGN",
-      "checkedAt": "2026-12-19T13:04:03Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/318154/000031815426000153/amgn-20261103.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/318154/000031815426000153/amgn-20261103.htm",
+      "checkedAt": "2026-12-26T02:37:47Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "AMKR",
@@ -260,9 +282,9 @@
     },
     {
       "ticker": "AMZN",
-      "checkedAt": "2026-12-19T13:04:03Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/amzn-20261029.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/amzn-20261029.htm",
+      "checkedAt": "2026-12-26T02:37:47Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "ANET",
@@ -296,9 +318,9 @@
     },
     {
       "ticker": "APLD",
-      "checkedAt": "2026-12-19T13:04:22Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1144879/000114487926000057/apld-20261007.htm"
+      "source": "https://ir.applieddigital.com/news-events/press-releases/detail/169/applied-digital-sets-fiscal-second-quarter-2027-conference",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "APO",
@@ -308,9 +330,9 @@
     },
     {
       "ticker": "APP",
-      "checkedAt": "2026-12-19T13:04:03Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1751008/000175100826000068/app-20261029.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1751008/000175100826000068/app-20261029.htm",
+      "checkedAt": "2026-12-26T02:37:47Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "APT",
@@ -332,21 +354,21 @@
     },
     {
       "ticker": "ARKG",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ark-funds.com/our-etfs"
+      "source": "https://www.ark-funds.com/our-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "ARKK",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ark-funds.com/our-etfs"
+      "source": "https://www.ark-funds.com/our-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "ARM",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://investors.arm.com/financials/quarterly-annual-results"
+      "source": "https://investors.arm.com/news-events/investor-events-presentations",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "AS",
@@ -356,9 +378,9 @@
     },
     {
       "ticker": "ASHR",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://etf.deutsche-am.com/en-us/ASHR-harvest-csi-300-china-a-shares-etf/"
+      "source": "https://etf.deutsche-am.com/en-us/ASHR-harvest-csi-300-china-a-shares-etf/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "ASML",
@@ -404,9 +426,9 @@
     },
     {
       "ticker": "AVGO",
-      "checkedAt": "2026-12-19T13:04:03Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-20261209.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-20261209.htm",
+      "checkedAt": "2026-12-26T02:37:50Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "AXON",
@@ -518,15 +540,15 @@
     },
     {
       "ticker": "BITO",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.proshares.com/our-etfs/strategic/bito"
+      "source": "https://www.proshares.com/our-etfs/strategic/bito",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "BITX",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.volatilityshares.com/bitx/"
+      "source": "https://www.volatilityshares.com/bitx/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "BKKT",
@@ -559,6 +581,12 @@
       "source": "https://www.sec.gov/ixviewer/ix.html?doc=%2FArchives%2Fedgar%2Fdata%2F1829311%2F000162828026072846%2Fbmnr-20260831.htm"
     },
     {
+      "ticker": "BMNU",
+      "source": "https://www.rexshares.com/bmnu/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
+    },
+    {
       "ticker": "BMY",
       "checkedAt": "2026-12-19T13:04:30Z",
       "through": "2027-01-01",
@@ -566,15 +594,15 @@
     },
     {
       "ticker": "BNO",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.uscfinvestments.com/disclosures"
+      "source": "https://www.uscfinvestments.com/disclosures",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "BOIL",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.proshares.com/resources/tax-and-filing-documents/k-1s-form-1065"
+      "source": "https://www.proshares.com/resources/tax-and-filing-documents/k-1s-form-1065",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "BP",
@@ -631,6 +659,12 @@
       "source": "https://www.ab-inbev.com/news-media/news-stories/ab-in-bev-reports-third-quarter-2026-results"
     },
     {
+      "ticker": "BUG",
+      "source": "https://www.globalxetfs.com/funds/bug",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
+    },
+    {
       "ticker": "BULL",
       "checkedAt": "2026-12-19T13:10:30Z",
       "through": "2027-01-01",
@@ -662,9 +696,9 @@
     },
     {
       "ticker": "CAG",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.conagrabrands.com/news-room/news-conagra-brands-to-release-fiscal-2027-second-quarter-earnings-on-january-6-2027-prn-122975"
+      "source": "https://www.conagrabrands.com/news-room/news-conagra-brands-to-release-fiscal-2027-second-quarter-earnings-on-january-6-2027-prn-122975",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "CAH",
@@ -848,9 +882,9 @@
     },
     {
       "ticker": "CMG",
-      "checkedAt": "2026-12-19T13:04:03Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1058090/000105809026000103/cmg-20261028.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1058090/000105809026000103/cmg-20261028.htm",
+      "checkedAt": "2026-12-26T02:37:50Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "CNC",
@@ -878,15 +912,15 @@
     },
     {
       "ticker": "COIN",
-      "checkedAt": "2026-12-19T13:04:03Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000121/coin-20261029.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000121/coin-20261029.htm",
+      "checkedAt": "2026-12-26T02:37:50Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "CONL",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://graniteshares.com/media/rbdhcpdb/graniteshares-etf-trust-s-l-20251231.pdf"
+      "source": "https://graniteshares.com/media/rbdhcpdb/graniteshares-etf-trust-s-l-20251231.pdf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "COP",
@@ -896,9 +930,9 @@
     },
     {
       "ticker": "COPX",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.globalxetfs.com/funds/copx"
+      "source": "https://www.globalxetfs.com/funds/copx",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "CORZ",
@@ -944,9 +978,9 @@
     },
     {
       "ticker": "CRM",
-      "checkedAt": "2026-12-19T13:04:03Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/crm-20261202.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/crm-20261202.htm",
+      "checkedAt": "2026-12-26T02:37:50Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "CRML",
@@ -962,9 +996,9 @@
     },
     {
       "ticker": "CRWD",
-      "checkedAt": "2026-12-19T13:04:03Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000035/crwd-20261123.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000035/crwd-20261123.htm",
+      "checkedAt": "2026-12-26T02:37:50Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "CRWV",
@@ -1070,9 +1104,9 @@
     },
     {
       "ticker": "DELL",
-      "checkedAt": "2026-12-19T13:04:03Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1571996/000157199626000050/dell-20261124.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1571996/000157199626000050/dell-20261124.htm",
+      "checkedAt": "2026-12-26T02:37:50Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "DFDV",
@@ -1100,9 +1134,9 @@
     },
     {
       "ticker": "DIA",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/us/en/individual/capabilities/spdr-core-equity-etfs/dia-djia"
+      "source": "https://www.ssga.com/us/en/individual/capabilities/spdr-core-equity-etfs/dia-djia",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "DIS",
@@ -1178,15 +1212,15 @@
     },
     {
       "ticker": "DPST",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.direxion.com/all-etfs"
+      "source": "https://www.direxion.com/all-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "DRAM",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.roundhillinvestments.com/assets/pdfs/dram_factsheet.pdf#page=1"
+      "source": "https://www.roundhillinvestments.com/assets/pdfs/dram_factsheet.pdf#page=1",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "DUOL",
@@ -1220,15 +1254,15 @@
     },
     {
       "ticker": "EEM",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/etf-investments"
+      "source": "https://www.ishares.com/us/products/etf-investments",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "EFA",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/etf-investments"
+      "source": "https://www.ishares.com/us/products/etf-investments",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "EL",
@@ -1292,15 +1326,15 @@
     },
     {
       "ticker": "ETHA",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/337614/ishares-ethereum-trust-etf-etha"
+      "source": "https://www.ishares.com/us/products/337614/ishares-ethereum-trust-etf-etha",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "ETHU",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.volatilityshares.com/ETHU"
+      "source": "https://www.volatilityshares.com/ETHU",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "ETN",
@@ -1316,21 +1350,27 @@
     },
     {
       "ticker": "EWJ",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/239665/ISHARES-MSCI-SPAIN-ETF"
+      "source": "https://www.ishares.com/us/products/239665/ISHARES-MSCI-SPAIN-ETF",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "EWY",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/239681/"
+      "source": "https://www.ishares.com/us/products/239681/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "EWZ",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/239612/"
+      "source": "https://www.ishares.com/us/products/239612/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
+    },
+    {
+      "ticker": "EWZS",
+      "source": "https://www.ishares.com/us/products/239613/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "EXE",
@@ -1352,15 +1392,15 @@
     },
     {
       "ticker": "FAS",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.direxion.com/all-etfs"
+      "source": "https://www.direxion.com/all-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "FBTC",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.fidelity.com/etfs/find-an-etf"
+      "source": "https://www.fidelity.com/etfs/find-an-etf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "FCEL",
@@ -1382,9 +1422,9 @@
     },
     {
       "ticker": "FEZ",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf"
+      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "FICO",
@@ -1453,6 +1493,12 @@
       "source": "https://www.sec.gov/Archives/edgar/data/2071778/000121390026118351/ea0311977-8k_fermi.htm"
     },
     {
+      "ticker": "FRVO",
+      "source": "https://fervoenergy.com/fervo-energy-reports-third-quarter-2026-results/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
+    },
+    {
       "ticker": "FSLR",
       "checkedAt": "2026-12-19T13:05:09Z",
       "through": "2027-01-01",
@@ -1490,9 +1536,9 @@
     },
     {
       "ticker": "FXI",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/239536/"
+      "source": "https://www.ishares.com/us/products/239536/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "GAP",
@@ -1502,9 +1548,9 @@
     },
     {
       "ticker": "GBTC",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://etfs.grayscale.com/gbtc"
+      "source": "https://etfs.grayscale.com/gbtc",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "GD",
@@ -1520,15 +1566,15 @@
     },
     {
       "ticker": "GDX",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.vaneck.com/us/en/etf-mutual-fund-finder/etfs/"
+      "source": "https://www.vaneck.com/us/en/etf-mutual-fund-finder/etfs/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "GDXJ",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.vaneck.com/us/en/investments/exchange-traded-funds/equity/gdxj-vaneck-junior-gold-miners-etf/"
+      "source": "https://www.vaneck.com/us/en/investments/exchange-traded-funds/equity/gdxj-vaneck-junior-gold-miners-etf/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "GE",
@@ -1568,9 +1614,9 @@
     },
     {
       "ticker": "GLD",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.spdrgoldshares.com/usa/gld/"
+      "source": "https://www.spdrgoldshares.com/usa/gld/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "GLND",
@@ -1610,15 +1656,15 @@
     },
     {
       "ticker": "GOOG",
-      "checkedAt": "2026-12-19T13:04:03Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/goog-20261028.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/goog-20261028.htm",
+      "checkedAt": "2026-12-26T02:37:50Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "GOOGL",
-      "checkedAt": "2026-12-19T13:04:03Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/goog-20261028.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/goog-20261028.htm",
+      "checkedAt": "2026-12-26T02:37:54Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "GOOS",
@@ -1724,9 +1770,9 @@
     },
     {
       "ticker": "HOOD",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://investors.robinhood.com/news-releases/news-release-details/robinhood-reports-third-quarter-2026-results"
+      "source": "https://www.sec.gov/Archives/edgar/data/1783879/000178387926000164/hood-20261027.htm",
+      "checkedAt": "2026-12-26T02:37:54Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "HPE",
@@ -1784,21 +1830,21 @@
     },
     {
       "ticker": "HYG",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/239565/HYG"
+      "source": "https://www.ishares.com/us/products/239565/HYG",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "IAU",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/239561/ishares-commodities-select-strategy-etf"
+      "source": "https://www.ishares.com/us/products/239561/ishares-commodities-select-strategy-etf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "IBIT",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/333011/ishares-bitcoin-trust-fund"
+      "source": "https://www.ishares.com/us/products/333011/ishares-bitcoin-trust-fund",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "IBKR",
@@ -1826,21 +1872,21 @@
     },
     {
       "ticker": "ICLN",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/239738/ICLN"
+      "source": "https://www.ishares.com/us/products/239738/ICLN",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "IEF",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/239456/ishares-intermediate-governmentcredit-bond-etf"
+      "source": "https://www.ishares.com/us/products/239456/ishares-intermediate-governmentcredit-bond-etf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "IGV",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/239771/IGV"
+      "source": "https://www.ishares.com/us/products/239771/IGV",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "INFQ",
@@ -1868,9 +1914,9 @@
     },
     {
       "ticker": "INTC",
-      "checkedAt": "2026-12-19T13:04:03Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/intc-20261029.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/intc-20261029.htm",
+      "checkedAt": "2026-12-26T02:37:54Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "INTU",
@@ -1910,9 +1956,9 @@
     },
     {
       "ticker": "IQQ",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/351653/ishares-nasdaq-100-etf-iqq"
+      "source": "https://www.ishares.com/us/products/351653/ishares-nasdaq-100-etf-iqq",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "IREN",
@@ -1934,21 +1980,21 @@
     },
     {
       "ticker": "IVV",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/239726/ivv"
+      "source": "https://www.ishares.com/us/products/239726/ivv",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "IWM",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/239710/ishares-core-sp-500-etf"
+      "source": "https://www.ishares.com/us/products/239710/ishares-core-sp-500-etf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "IYR",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/239520/"
+      "source": "https://www.ishares.com/us/products/239520/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "JBL",
@@ -1976,9 +2022,9 @@
     },
     {
       "ticker": "JETS",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://usglobaletfs.com/app/uploads/2022/04/JETS-Summary-Prospectus.pdf#page=1"
+      "source": "https://usglobaletfs.com/app/uploads/2022/04/JETS-Summary-Prospectus.pdf#page=1",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "JMIA",
@@ -1988,9 +2034,9 @@
     },
     {
       "ticker": "JNJ",
-      "checkedAt": "2026-12-19T13:04:08Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000189/jnj-20261013.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000189/jnj-20261013.htm",
+      "checkedAt": "2026-12-26T02:37:54Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "JOBY",
@@ -2060,9 +2106,9 @@
     },
     {
       "ticker": "KOLD",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.proshares.com/resources/tax-and-filing-documents/k-1s-form-1065"
+      "source": "https://www.proshares.com/resources/tax-and-filing-documents/k-1s-form-1065",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "KOPN",
@@ -2072,9 +2118,9 @@
     },
     {
       "ticker": "KORU",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.direxion.com/all-etfs"
+      "source": "https://www.direxion.com/all-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "KR",
@@ -2084,9 +2130,9 @@
     },
     {
       "ticker": "KRE",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/library-content/products/factsheets/etfs/us/factsheet-us-en-kre.pdf#page=1"
+      "source": "https://www.ssga.com/library-content/products/factsheets/etfs/us/factsheet-us-en-kre.pdf#page=1",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "KSS",
@@ -2102,21 +2148,21 @@
     },
     {
       "ticker": "KWEB",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://kraneshares.com/etf/kweb/"
+      "source": "https://kraneshares.com/etf/kweb/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "LABD",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.direxion.com/all-etfs"
+      "source": "https://www.direxion.com/all-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "LABU",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.direxion.com/all-etfs"
+      "source": "https://www.direxion.com/all-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "LAC",
@@ -2210,9 +2256,9 @@
     },
     {
       "ticker": "LQD",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/239566/LQD"
+      "source": "https://www.ishares.com/us/products/239566/LQD",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "LQDA",
@@ -2282,9 +2328,9 @@
     },
     {
       "ticker": "MAGS",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.roundhillinvestments.com/etf/mags/"
+      "source": "https://www.roundhillinvestments.com/etf/mags/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "MAR",
@@ -2306,9 +2352,9 @@
     },
     {
       "ticker": "MCD",
-      "checkedAt": "2026-12-19T13:04:08Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/63908/000006390826000080/mcd-20261104.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/63908/000006390826000080/mcd-20261104.htm",
+      "checkedAt": "2026-12-26T02:37:54Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "MCHP",
@@ -2330,9 +2376,9 @@
     },
     {
       "ticker": "MDT",
-      "checkedAt": "2026-12-19T13:04:08Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1613103/000162828026075604/mdt-20261124.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1613103/000162828026075604/mdt-20261124.htm",
+      "checkedAt": "2026-12-26T02:37:54Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "MELI",
@@ -2342,15 +2388,15 @@
     },
     {
       "ticker": "META",
-      "checkedAt": "2026-12-19T13:04:08Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066700/meta-20261019.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066700/meta-20261019.htm",
+      "checkedAt": "2026-12-26T02:37:54Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "METU",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.direxion.com/all-etfs"
+      "source": "https://www.direxion.com/all-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "MMM",
@@ -2402,9 +2448,9 @@
     },
     {
       "ticker": "MRK",
-      "checkedAt": "2026-12-19T13:05:39Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/310158/000110465926119825/tm2628203d1_8k.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/310158/000110465926119825/tm2628203d1_8k.htm",
+      "checkedAt": "2026-12-26T02:37:57Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "MRNA",
@@ -2414,9 +2460,9 @@
     },
     {
       "ticker": "MRVL",
-      "checkedAt": "2026-12-19T13:04:08Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1835632/000110465926133339/tm2630233d3_8k.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1835632/000110465926133339/tm2630233d3_8k.htm",
+      "checkedAt": "2026-12-26T02:37:57Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "MS",
@@ -2426,33 +2472,39 @@
     },
     {
       "ticker": "MSFT",
-      "checkedAt": "2026-12-19T13:04:08Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436122/msft-20261028.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436122/msft-20261028.htm",
+      "checkedAt": "2026-12-26T02:37:57Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "MSOS",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://advisorshares.com/etfs/msos/"
+      "source": "https://advisorshares.com/etfs/msos/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "MSTR",
-      "checkedAt": "2026-12-19T13:04:08Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000047/mstr-20261026.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000047/mstr-20261026.htm",
+      "checkedAt": "2026-12-26T02:37:57Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "MSTU",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.rexshares.com/MSTU/"
+      "source": "https://www.rexshares.com/MSTU/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "MSTX",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.defianceetfs.com/mstx/"
+      "source": "https://www.defianceetfs.com/mstx/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
+    },
+    {
+      "ticker": "MSTZ",
+      "source": "https://www.rexshares.com/MSTZ/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "MT",
@@ -2462,21 +2514,21 @@
     },
     {
       "ticker": "MTUM",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/251614/ishares-msci-usa-momentum-factor-etf-mtum"
+      "source": "https://www.ishares.com/us/products/251614/ishares-msci-usa-momentum-factor-etf-mtum",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "MU",
-      "checkedAt": "2026-12-19T13:04:08Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000042/mu-20261217.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000042/mu-20261217.htm",
+      "checkedAt": "2026-12-26T02:37:57Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "MUU",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.direxion.com/all-etfs"
+      "source": "https://www.direxion.com/all-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "MVIS",
@@ -2486,9 +2538,9 @@
     },
     {
       "ticker": "NAIL",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.direxion.com/all-etfs"
+      "source": "https://www.direxion.com/all-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "NAK",
@@ -2498,9 +2550,9 @@
     },
     {
       "ticker": "NASA",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://temaetfs.com/NASA"
+      "source": "https://temaetfs.com/NASA",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "NBIS",
@@ -2624,9 +2676,9 @@
     },
     {
       "ticker": "NUGT",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.direxion.com/all-etfs"
+      "source": "https://www.direxion.com/all-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "NVAX",
@@ -2636,27 +2688,27 @@
     },
     {
       "ticker": "NVD",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://graniteshares.com/media/xvuletzc/graniteshares-etf-trust-nvd-prospectus-summary-20230803.pdf#page=1"
+      "source": "https://graniteshares.com/media/xvuletzc/graniteshares-etf-trust-nvd-prospectus-summary-20230803.pdf#page=1",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "NVDA",
-      "checkedAt": "2026-12-19T13:04:08Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/nvda-20261117.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/nvda-20261117.htm",
+      "checkedAt": "2026-12-26T02:37:57Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "NVDL",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://graniteshares.com/media/rbdhcpdb/graniteshares-etf-trust-s-l-20251231.pdf"
+      "source": "https://graniteshares.com/media/rbdhcpdb/graniteshares-etf-trust-s-l-20251231.pdf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "NVDX",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.rexshares.com/nvdx/?llm_view=1"
+      "source": "https://www.rexshares.com/nvdx/?llm_view=1",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "NVO",
@@ -2696,9 +2748,9 @@
     },
     {
       "ticker": "ON",
-      "checkedAt": "2026-12-19T13:05:50Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1097864/000114036126041580/ef20084671_8k.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1097864/000114036126041580/ef20084671_8k.htm",
+      "checkedAt": "2026-12-26T02:37:57Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "ONDS",
@@ -2726,9 +2778,9 @@
     },
     {
       "ticker": "ORCL",
-      "checkedAt": "2026-12-19T13:04:08Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-20261214.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-20261214.htm",
+      "checkedAt": "2026-12-26T02:38:01Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "OSCR",
@@ -2768,9 +2820,9 @@
     },
     {
       "ticker": "PANW",
-      "checkedAt": "2026-12-19T13:04:08Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000030/panw-20261117.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000030/panw-20261117.htm",
+      "checkedAt": "2026-12-26T02:38:01Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "PATH",
@@ -2852,9 +2904,9 @@
     },
     {
       "ticker": "PLTR",
-      "checkedAt": "2026-12-19T13:04:08Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000045/pltr-20261102.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000045/pltr-20261102.htm",
+      "checkedAt": "2026-12-26T02:38:01Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "PLUG",
@@ -2918,15 +2970,21 @@
     },
     {
       "ticker": "QCOM",
-      "checkedAt": "2026-12-19T13:04:08Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/804328/000080432826000127/qcom-20261104.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/804328/000080432826000127/qcom-20261104.htm",
+      "checkedAt": "2026-12-26T02:38:02Z",
+      "through": "2027-01-08"
+    },
+    {
+      "ticker": "QNT",
+      "source": "https://www.quantinuum.com/press-releases/quantinuum-reports-third-quarter-2026-results-and-raises-full-year-revenue-outlook",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "QQQ",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.invesco.com/us/en/financial-products/etfs.html"
+      "source": "https://www.invesco.com/us/en/financial-products/etfs.html",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "QS",
@@ -2960,9 +3018,9 @@
     },
     {
       "ticker": "RAM",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.roundhillinvestments.com/etf/ram/"
+      "source": "https://www.roundhillinvestments.com/etf/ram/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "RARE",
@@ -3080,9 +3138,9 @@
     },
     {
       "ticker": "RSP",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.invesco.com/us/en/financial-products/etfs.html"
+      "source": "https://www.invesco.com/us/en/financial-products/etfs.html",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "RTX",
@@ -3158,21 +3216,21 @@
     },
     {
       "ticker": "SCHD",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.schwabassetmanagement.com/products/schd"
+      "source": "https://www.schwabassetmanagement.com/products/schd",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SCHW",
-      "checkedAt": "2026-12-19T13:06:12Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/316709/000031670926000035/schw-20261015.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/316709/000031670926000035/schw-20261015.htm",
+      "checkedAt": "2026-12-26T02:38:01Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SCO",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.proshares.com/resources/tax-and-filing-documents/k-1s-form-1065"
+      "source": "https://www.proshares.com/resources/tax-and-filing-documents/k-1s-form-1065",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SE",
@@ -3224,9 +3282,9 @@
     },
     {
       "ticker": "SILJ",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://amplifyetfs.com/wp-content/uploads/files/Amplify_SILJ_Summary_Prospectus.pdf#page=1"
+      "source": "https://amplifyetfs.com/wp-content/uploads/files/Amplify_SILJ_Summary_Prospectus.pdf#page=1",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SIRI",
@@ -3260,9 +3318,9 @@
     },
     {
       "ticker": "SLV",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/239855/ishares-silver-trust-etfDividend"
+      "source": "https://www.ishares.com/us/products/239855/ishares-silver-trust-etfDividend",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SMCI",
@@ -3272,9 +3330,9 @@
     },
     {
       "ticker": "SMH",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.vaneck.com/us/en/etf-mutual-fund-finder/etfs/"
+      "source": "https://www.vaneck.com/us/en/etf-mutual-fund-finder/etfs/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SMMT",
@@ -3308,15 +3366,15 @@
     },
     {
       "ticker": "SNDQ",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.tradretfs.com/sndq?hsCtaAttrib=211958384905"
+      "source": "https://www.tradretfs.com/sndq?hsCtaAttrib=211958384905",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SNOW",
-      "checkedAt": "2026-12-19T13:04:08Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1640147/000164014726000046/snow-20261202.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1640147/000164014726000046/snow-20261202.htm",
+      "checkedAt": "2026-12-26T02:38:01Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SNPS",
@@ -3326,9 +3384,9 @@
     },
     {
       "ticker": "SNXX",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.tradretfs.com/snxx"
+      "source": "https://www.tradretfs.com/snxx",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SO",
@@ -3362,21 +3420,21 @@
     },
     {
       "ticker": "SOXL",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.direxion.com/all-etfs"
+      "source": "https://www.direxion.com/all-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SOXS",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.direxion.com/all-etfs"
+      "source": "https://www.direxion.com/all-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SOXX",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/239705/S"
+      "source": "https://www.ishares.com/us/products/239705/S",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SPCE",
@@ -3386,9 +3444,9 @@
     },
     {
       "ticker": "SPCH",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://leverageshares.com/us/documents/fact_sheets/Leverage-Shares-ETFs-Factsheet-SPCH.pdf#page=1"
+      "source": "https://leverageshares.com/us/documents/fact_sheets/Leverage-Shares-ETFs-Factsheet-SPCH.pdf#page=1",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SPCX",
@@ -3410,33 +3468,33 @@
     },
     {
       "ticker": "SPXL",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.direxion.com/all-etfs"
+      "source": "https://www.direxion.com/all-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SPXS",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.direxion.com/all-etfs"
+      "source": "https://www.direxion.com/all-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SPY",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/us/en/individual/capabilities/spdr-core-equity-etfs/spy-sp-500"
+      "source": "https://www.ssga.com/us/en/individual/capabilities/spdr-core-equity-etfs/spy-sp-500",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SPYM",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/us/en/individual/etfs/state-street-spdr-portfolio-sp-500-etf-spym"
+      "source": "https://www.ssga.com/us/en/individual/etfs/state-street-spdr-portfolio-sp-500-etf-spym",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SQQQ",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.proshares.com/our-etfs/find-leveraged-and-inverse-etfs?product=Product+Overview&strategy=Single+Stock"
+      "source": "https://www.proshares.com/our-etfs/find-leveraged-and-inverse-etfs?product=Product+Overview&strategy=Single+Stock",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SRPT",
@@ -3446,9 +3504,9 @@
     },
     {
       "ticker": "SSO",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.proshares.com/our-etfs/find-leveraged-and-inverse-etfs?product=Product+Overview&strategy=Single+Stock"
+      "source": "https://www.proshares.com/our-etfs/find-leveraged-and-inverse-etfs?product=Product+Overview&strategy=Single+Stock",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "STLA",
@@ -3470,15 +3528,15 @@
     },
     {
       "ticker": "STX",
-      "checkedAt": "2026-12-19T13:04:11Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1137789/000113778926000300/stx-20261027.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/1137789/000113778926000300/stx-20261027.htm",
+      "checkedAt": "2026-12-26T02:38:01Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "STZ",
-      "checkedAt": "2026-12-19T13:06:21Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/16918/000001691826000039/stz-20261006.htm"
+      "source": "https://www.cbrands.com/blogs/press-releases/constellation-brands-to-report-third-quarter-fiscal-2027-financial-results-on-january-6-2027-after-market-close-and-host-conference-call-on-january-7-2027-at-8-00-am-et",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SU",
@@ -3488,9 +3546,9 @@
     },
     {
       "ticker": "SVIX",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.volatilityshares.com/svix/"
+      "source": "https://www.volatilityshares.com/svix/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "SYM",
@@ -3578,9 +3636,9 @@
     },
     {
       "ticker": "TLT",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ishares.com/us/products/239454/TLT"
+      "source": "https://www.ishares.com/us/products/239454/TLT",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "TMC",
@@ -3596,9 +3654,9 @@
     },
     {
       "ticker": "TMF",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.direxion.com/all-etfs"
+      "source": "https://www.direxion.com/all-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "TMO",
@@ -3614,9 +3672,9 @@
     },
     {
       "ticker": "TNA",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.direxion.com/all-etfs"
+      "source": "https://www.direxion.com/all-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "TOST",
@@ -3632,9 +3690,9 @@
     },
     {
       "ticker": "TQQQ",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.proshares.com/our-etfs/find-leveraged-and-inverse-etfs?product=Product+Overview&strategy=Single+Stock"
+      "source": "https://www.proshares.com/our-etfs/find-leveraged-and-inverse-etfs?product=Product+Overview&strategy=Single+Stock",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "TRIP",
@@ -3656,15 +3714,15 @@
     },
     {
       "ticker": "TSLA",
-      "checkedAt": "2026-12-19T13:04:11Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066738/tsla-20261021.htm"
+      "source": "https://ir.tesla.com/press-release/tesla-releases-third-quarter-2026-financial-results",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "TSLL",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.direxion.com/all-etfs"
+      "source": "https://www.direxion.com/all-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "TSM",
@@ -3746,15 +3804,15 @@
     },
     {
       "ticker": "UNG",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.uscfinvestments.com/disclosures"
+      "source": "https://www.uscfinvestments.com/disclosures",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "UNH",
-      "checkedAt": "2026-12-19T13:04:11Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000255/unh-20261013.htm"
+      "source": "https://www.unitedhealthgroup.com/newsroom/2026/2026-12-21-uhg-announces-q4-earnings-release-date.html",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "UNP",
@@ -3764,9 +3822,9 @@
     },
     {
       "ticker": "UPRO",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.proshares.com/our-etfs/find-leveraged-and-inverse-etfs?product=Product+Overview&strategy=Single+Stock"
+      "source": "https://www.proshares.com/our-etfs/find-leveraged-and-inverse-etfs?product=Product+Overview&strategy=Single+Stock",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "UPS",
@@ -3788,9 +3846,9 @@
     },
     {
       "ticker": "URA",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.globalxetfs.com/funds/ura"
+      "source": "https://www.globalxetfs.com/funds/ura",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "URBN",
@@ -3818,9 +3876,9 @@
     },
     {
       "ticker": "USO",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.uscfinvestments.com/disclosures"
+      "source": "https://www.uscfinvestments.com/disclosures",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "UUUU",
@@ -3830,15 +3888,15 @@
     },
     {
       "ticker": "UVIX",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.volatilityshares.com/uvix/"
+      "source": "https://www.volatilityshares.com/uvix/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "UVXY",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.proshares.com/resources/tax-and-filing-documents/k-1s-form-1065"
+      "source": "https://www.proshares.com/resources/tax-and-filing-documents/k-1s-form-1065",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "UWMC",
@@ -3848,9 +3906,9 @@
     },
     {
       "ticker": "V",
-      "checkedAt": "2026-12-19T13:04:11Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000126/v-20261027.htm"
+      "source": "https://investor.visa.com/news/news-details/2026/Visa-Fiscal-Fourth-Quarter-and-Full-Year-2026-Financial-Results/default.aspx",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "VALE",
@@ -3890,9 +3948,9 @@
     },
     {
       "ticker": "VOO",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://fund-docs.vanguard.com/F0968.pdf"
+      "source": "https://fund-docs.vanguard.com/F0968.pdf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "VRT",
@@ -3914,9 +3972,9 @@
     },
     {
       "ticker": "VXX",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/312070/000191870425003191/form424b2.htm"
+      "source": "https://www.sec.gov/Archives/edgar/data/312070/000191870425003191/form424b2.htm",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "VZ",
@@ -3938,9 +3996,9 @@
     },
     {
       "ticker": "WDC",
-      "checkedAt": "2026-12-19T13:04:11Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/106040/000162828026066882/wdc-20261022.htm"
+      "source": "https://investor.wdc.com/news-releases/news-release-details/wd-reports-fiscal-first-quarter-2027-financial-results",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "WEN",
@@ -4004,9 +4062,9 @@
     },
     {
       "ticker": "XBI",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/library-content/products/factsheets/etfs/us/factsheet-us-en-xbi.pdf#page=1"
+      "source": "https://www.ssga.com/library-content/products/factsheets/etfs/us/factsheet-us-en-xbi.pdf#page=1",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "XE",
@@ -4016,69 +4074,69 @@
     },
     {
       "ticker": "XHB",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/library-content/products/factsheets/etfs/us/factsheet-us-en-xhb.pdf#page=1"
+      "source": "https://www.ssga.com/library-content/products/factsheets/etfs/us/factsheet-us-en-xhb.pdf#page=1",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "XLB",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf"
+      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "XLC",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf"
+      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "XLE",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf"
+      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "XLF",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf"
+      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "XLI",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf"
+      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "XLK",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf"
+      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "XLP",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf"
+      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "XLU",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf"
+      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "XLV",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf"
+      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "XLY",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf"
+      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/distribution/SPDR_Dividend_Distribution_Schedule.pdf",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "XNDU",
@@ -4094,15 +4152,15 @@
     },
     {
       "ticker": "XOP",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/library-content/products/factsheets/etfs/us/factsheet-us-en-xop.pdf#page=1"
+      "source": "https://www.ssga.com/library-content/products/factsheets/etfs/us/factsheet-us-en-xop.pdf#page=1",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "XOVR",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://entrepreneurshares.com/xovr-etf/"
+      "source": "https://entrepreneurshares.com/xovr-etf/",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "XP",
@@ -4124,9 +4182,9 @@
     },
     {
       "ticker": "XRT",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.ssga.com/library-content/products/factsheets/etfs/us/factsheet-us-en-xrt.pdf#page=1"
+      "source": "https://www.ssga.com/library-content/products/factsheets/etfs/us/factsheet-us-en-xrt.pdf#page=1",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "XYZ",
@@ -4136,9 +4194,9 @@
     },
     {
       "ticker": "YINN",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.direxion.com/all-etfs"
+      "source": "https://www.direxion.com/all-etfs",
+      "checkedAt": "2026-12-26T02:39:30.308Z",
+      "through": "2027-01-08"
     },
     {
       "ticker": "ZETA",

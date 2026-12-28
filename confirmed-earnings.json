@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "checkedAt": "2026-12-26T02:39:30.308Z",
+  "checkedAt": "2026-12-28T15:00:09.434Z",
   "through": "2027-01-08",
   "coverage": "complete",
-  "universeKey": "fnv1a32:4c35e0cf",
+  "universeKey": "fnv1a32:2596f07b",
   "events": [
     {
       "ticker": "CAG",
@@ -462,9 +462,9 @@
     },
     {
       "ticker": "BABA",
-      "checkedAt": "2026-12-19T13:10:30Z",
-      "through": "2027-01-01",
-      "source": "https://www.alibabagroup.com/en-US/document-2054756418245885952"
+      "checkedAt": "2026-12-28T15:00:09.434Z",
+      "through": "2027-01-08",
+      "source": "https://www.alibabagroup.com/en-US/investor-relations"
     },
     {
       "ticker": "BAC",

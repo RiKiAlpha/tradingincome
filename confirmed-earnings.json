@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "checkedAt": "2026-12-28T15:00:09.434Z",
+  "checkedAt": "2026-12-28T15:22:26.814Z",
   "through": "2027-01-08",
   "coverage": "complete",
   "universeKey": "fnv1a32:2596f07b",
@@ -4026,9 +4026,9 @@
     },
     {
       "ticker": "WMT",
-      "checkedAt": "2026-12-19T13:06:37Z",
-      "through": "2027-01-01",
-      "source": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000168/wmt-20261119.htm"
+      "checkedAt": "2026-12-28T15:22:26.814Z",
+      "through": "2027-01-08",
+      "source": "https://corporate.walmart.com/news/events/fy2027-q4-earnings-release"
     },
     {
       "ticker": "WOLF",

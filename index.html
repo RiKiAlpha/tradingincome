@@ -1720,7 +1720,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.92';
+var RIKI_APP_VERSION='V2.0.93';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -6748,10 +6748,10 @@ function erHealth(x,failed,loading,now,required,configured,coverageMap){
  if(!erCheckedForWindowV279(x.checkedAt,w,now))errors.push('Friday earnings check overdue');
  if(x.through<w.through)errors.push('Two-week coverage ends early');
  if(erHasTickerCoverageV279(x)){
-   // A new or unverified ticker affects only itself. The banner summarizes gaps.
+   // V2.0.93: individual missing/short coverage belongs on the contract row,
+   // not the persistent calendar-health banner. Keep actual feed failures loud.
    if(!required||!Array.isArray(configured)||!configured.length)errors.push('Current primary RiKi ticker list unavailable');
-   else{var coverage=coverageMap||erCoverageMapV279(x,now,w),missing=configured.filter(function(t){return !coverage.has(t)||coverage.get(t)<w.through;}).length;
-     if(missing)errors.push(missing+' of '+configured.length+' primary tickers need earnings verification');}
+   if(!(coverageMap||erCoverageMapV279(x,now,w)).size)errors.push('No current ticker verification records');
  }else{
    if(x.coverage!=='complete')errors.push('Primary earnings research incomplete');
    else if(!required||x.universeKey!==required)errors.push('Current primary RiKi ticker coverage not verified');
@@ -6801,7 +6801,7 @@ function rikiScreenErStatus_(){
  rikiScreenErBanner_(rikiScreenEl_('scr-er-banner-host'),'riki-er-screen-warning',true);
  var el=rikiScreenEl_('scr-er-status');if(!el)return;
  var x=RIKI_SCREEN_CONFIRMED_ER;
- el.textContent=x?'Confirmed earnings · checked '+rikiEtTime_(Date.parse(x.checkedAt))+' · through '+x.through+' · '+(rikiScreenErHealth_().length?'see warning above':'primary coverage verified · informational only'):'Confirmed earnings not loaded';
+ el.textContent=x?'Confirmed earnings · checked '+rikiEtTime_(Date.parse(x.checkedAt))+' · through '+x.through+' · '+(rikiScreenErHealth_().length?'see warning above':erHasTickerCoverageV279(x)?'per-ticker coverage · informational only':'primary coverage verified · informational only'):'Confirmed earnings not loaded';
 }
 function rikiScreenErMaybeRefresh_(){
  var state=rikiScreenErState_(),sig=JSON.stringify([state.today,state.required,state.issues,state.feed&&state.feed.checkedAt]);

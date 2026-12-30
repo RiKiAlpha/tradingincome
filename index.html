@@ -142,6 +142,16 @@ cursor:pointer;-webkit-flex-shrink:0;flex-shrink:0;touch-action:manipulation;}
 #riki-v270-close-note{margin:12px 16px;padding:10px 12px;border:1px solid rgba(226,171,73,.27);border-radius:9px;background:rgba(226,171,73,.07);color:var(--gold);font-size:11px;line-height:1.55;}
 #riki-v270-google{display:flex;justify-content:center;margin:12px 16px;}
 #riki-v270-close-view .bp-sub{color:var(--text2);}
+#riki-v294-date-wrap[hidden]{display:none!important;}
+#riki-v294-date-wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 16px 0;padding:9px 12px;border:1px solid var(--border);border-radius:9px;color:var(--text2);font-size:12px;}
+#riki-v294-date{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 10px;font:inherit;font-weight:600;max-width:65%;}
+.riki-v294-delta{display:inline-block;margin-left:5px;font-size:10px;font-weight:400;letter-spacing:0;color:rgba(40,215,173,.70);white-space:nowrap;vertical-align:baseline;}
+.riki-v294-delta.neg{color:#ce777b;}
+.riki-v294-delta.zero{color:var(--text3);}
+[data-theme="light"] .riki-v294-delta{color:rgba(0,135,105,.85);}
+[data-theme="light"] .riki-v294-delta.neg{color:#b0575b;}
+[data-theme="light"] .riki-v294-delta.zero{color:var(--text3);}
+@media(max-width:600px){.grand-quote-leg:has(.riki-v294-delta){align-self:flex-end}.riki-v294-delta{font-size:9px;margin-left:4px}}
 #app.riki-v270-close-open #utime::before{content:"Live · ";}
 #app.riki-v270-close-open #riki-v265-monitor:not([hidden])::before,#app.riki-v270-close-open #riki-holiday-friday-v262::before{content:'LIVE WORKSPACE';display:block;font-size:9px;color:var(--text2);margin-bottom:4px;}
 #content{-webkit-flex:1;flex:1;position:relative;overflow:hidden;background:var(--bg);}
@@ -1404,6 +1414,11 @@ body.churner-mode .pos-sort-btn.active.asc .pos-sort-caret::before,body.churner-
 </style>
 
 <style>
+#usage94-wrap{flex:none;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 12px;padding:1px 14px 6px;color:var(--text2);font:400 11px/1.5 system-ui;font-variant-numeric:tabular-nums}
+#usage94-wrap button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:2px}
+#usage94-track{height:3px;border-radius:3px;background:var(--border2);display:block;overflow:hidden}
+#usage94-bar{display:block;height:100%;width:0;transition:width .3s,background .3s}
+@media(max-width:600px){#usage94-wrap{justify-content:space-between;gap:2px 8px}#usage94-detail{order:3;width:100%}}
 /* V280: four persistent settings sessions; each pane maintains its own viewport. */
 #pscreen.riki-v280-quad #riki-v271-screen-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;padding:5px 8px}
 #pscreen.riki-v280-dual #riki-v271-screen-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:6px;padding:5px 8px}
@@ -1488,7 +1503,7 @@ body.churner-mode .pos-sort-btn.active.asc .pos-sort-caret::before,body.churner-
 </div>
 <div id="riki-v270-toggle" hidden role="group" aria-label="Overview snapshot">
 <button type="button" id="riki-v270-live" aria-pressed="true" onclick="rikiV270SelectLive_()">Live</button>
-<button type="button" id="riki-v270-prev" aria-pressed="false" onclick="rikiV270SelectClose_()">Previous close</button>
+<button type="button" id="riki-v270-prev" aria-pressed="false" onclick="rikiV270SelectClose_()">History</button>
 </div>
 <div id="riki-v265-monitor" hidden role="status" style="padding:10px 14px;border-bottom:1px solid #a47838;font-size:12px;line-height:1.55;max-height:42vh;overflow:auto"></div>
 <div id="content">
@@ -1505,6 +1520,7 @@ body.churner-mode .pos-sort-btn.active.asc .pos-sort-caret::before,body.churner-
 <div id="dc"></div>
 <div id="dcp"></div>
 <div id="riki-v270-close-view" hidden>
+<div id="riki-v294-date-wrap" hidden><label for="riki-v294-date">Closing date</label><select id="riki-v294-date" onchange="rikiV294ChooseDate_(this.value)" aria-label="Historical closing date"></select></div>
 <div id="riki-v270-close-note" role="status" aria-live="polite"></div>
 <div id="riki-v270-google" hidden></div>
 <div id="riki-v270-close-cards"></div>
@@ -1535,6 +1551,7 @@ body.churner-mode .pos-sort-btn.active.asc .pos-sort-caret::before,body.churner-
 <div class="pane" id="pscreen">
 <div id="riki-v271-screen-shell">
 <div class="riki-v271-screen-toolbar"><button type="button" class="abtn" id="riki-v280-single">Single</button><button type="button" class="abtn" id="riki-v271-split" aria-pressed="false">Split</button><button type="button" class="abtn" id="riki-v280-quad">Quad</button><button type="button" class="abtn" id="riki-v280-run-all" title="Independent scans; suggested quantities are not additive">Run all 4</button><button type="button" class="abtn" id="riki-v280-stop-all">Stop all</button></div>
+<div id="usage94-wrap"><button type="button" onclick="rikiUsageRead94_()" title="Refresh rolling estimate against RiKi’s warning threshold. Screener covers up to 25 hours, core covers today and yesterday."><span id="usage94">Fetch estimate</span><span id="usage94-track"><span id="usage94-bar"></span></span></button><span id="usage94-detail" title="Eastern day • each pane reaching the server counts once, including attempted scans"></span><button type="button" id="prefs94" onclick="rikiPrefsSign94_()">Sync settings</button><div id="prefs94-google" hidden></div></div>
 <div id="riki-v271-screen-grid"><div id="screen-content" class="riki-v271-screen-pane"></div><div id="screen-content-b" class="riki-v271-screen-pane" hidden></div><div id="screen-content-c" class="riki-v271-screen-pane" hidden></div><div id="screen-content-d" class="riki-v271-screen-pane" hidden></div></div>
 </div>
 <div class="scroll-spacer"></div>
@@ -1720,7 +1737,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.93';
+var RIKI_APP_VERSION='V2.0.94';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -3497,10 +3514,13 @@ el.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke
 dw.appendChild(el);
 }
 rikiRenderDashboardCardsV270_(d,ge('dc'),ge('dcp'),false);
+rikiV294RefreshBaseline_(d);
 }
-function rikiRenderDashboardCardsV270_(d,dc,dcp,historical){
+function rikiRenderDashboardCardsV270_(d,dc,dcp,historical,comparison){
 dc.innerHTML='';
-var rows=(d.archRows||[]).slice(),ownedWeeksV261=rikiDashboardOwnedWeeksV261_(d),rowWeeksV261={};
+var rows=(d.archRows||[]).slice();
+if(historical)(d.closedWeekRows||[]).forEach(function(r){if(!rows.some(function(x){return rikiDashboardWeekKeyV261_(x[0])===rikiDashboardWeekKeyV261_(r[0]);})){var copy=r.slice();copy[0]=String(copy[0]).slice(0,10)+' (THIS WEEK)';rows.push(copy);}});
+var ownedWeeksV261=rikiDashboardOwnedWeeksV261_(d),rowWeeksV261={};
 rows.forEach(function(r){rowWeeksV261[rikiDashboardWeekKeyV261_(r[0])]=true;});
 var firstWeekV261=rikiDashboardWeekKeyV261_((rows.find(function(r){return String(r[0]).indexOf('THIS WEEK')>=0;})||[])[0]||d.v4LiveDateEt||d.v5DataRefreshAtEt);
 Object.keys(ownedWeeksV261).sort().forEach(function(k){
@@ -3569,8 +3589,9 @@ var raw=String(row[0]),dm=raw.match(/(\d{4}-\d{2}-\d{2})/),exp=dm?dm[1]:'';
 var wi=KEYS.findIndex(function(l){return raw.toUpperCase().indexOf(l)>=0;});
 var lbl=wi>=0?LBLS[wi]:raw;
 var a1b=money(row[1]),a1p=money(row[2]),a2b=money(row[3]),a2p=money(row[4]),grand=money(row[6]);
-var a1pc=(wi>=0&&openPos['Account 1'])?openPos['Account 1'][wi]:'';
-var a2pc=(wi>=0&&openPos['Account 2'])?openPos['Account 2'][wi]:'';
+var closedHistorical=historical&&String(row[11]||'').toUpperCase()==='CLOSED';
+var a1pc=(!closedHistorical&&wi>=0&&openPos['Account 1'])?openPos['Account 1'][wi]:'';
+var a2pc=(!closedHistorical&&wi>=0&&openPos['Account 2'])?openPos['Account 2'][wi]:'';
 var a1OpenContracts=openContractCount_(a1pc),a2OpenContracts=openContractCount_(a2pc);
 var openContractsTotal=a1OpenContracts+a2OpenContracts;
 var a1Counts=displayPCCounts_(a1pc),a2Counts=displayPCCounts_(a2pc);
@@ -3581,7 +3602,7 @@ if(rikiDashboardFallbackV261_(ow,a1Counts,a2Counts)){
  card.innerHTML='<div class="whdr"><span class="wlabel">'+escHtml(lbl)+'</span><span class="wexp">'+escHtml(ow.expiry)+'</span></div>'+ownLine('Account 1',ow.A1)+ownLine('Account 2',ow.A2)+'<div class="wtot"><div class="grand-total-row"><div class="grand-total-title">Open expiry credit · '+(ow.A1.c+ow.A2.c)+'C/'+(ow.A1.p+ow.A2.p)+'P</div><div class="grand-quote-primary">'+(ow.A1.valid&&ow.A2.valid?fmtS(ow.A1.credit+ow.A2.credit):'—')+'</div></div><div style="font-size:11px;color:var(--gold);margin-top:8px">Weekly summary mismatch — showing owned positions only. Banked and total pending backend reconciliation.</div></div>';
  dc.appendChild(card);return;
 }
-if(openContractsTotal<=0)return;
+if(openContractsTotal<=0&&!(historical&&(closedHistorical||((wi===0||wi===1)&&grand!==0))))return;
 var grandCalls=a1Counts.c+a2Counts.c,grandPuts=a1Counts.p+a2Counts.p;
 var grandSideExpiry=grandSideExpiry_(d,exp,grandCalls,grandPuts);
 var hc1 = hedgeCosts['Account 1:' + exp] || 0;
@@ -3593,6 +3614,7 @@ var a1TotalExpiry=a1Total3c+(3.02*a1OpenContracts),a2TotalExpiry=a2Total3c+(3.02
 var p1=pct(a1TotalExpiry,g1),p2=pct(a2TotalExpiry,g2);
 var grandNet = grand - totalHedge;
 var grandExpiry = grandNet + (3.02 * openContractsTotal);
+var dailyMarkup=rikiV294DeltaMarkup_(d,row,grandExpiry,historical?comparison:rikiV294LiveComparison_(d));
 var hedgeRow = totalHedge > 0
 ? '<div class="wtot" style="border-top:none;padding-top:0;margin-top:-4px;">'+
 '<div class="anums">'+
@@ -3616,7 +3638,7 @@ card.innerHTML='<div class="whdr"><span class="wlabel">'+lbl+'</span><span class
 '<div class="aitem"><div class="anum-lbl">Total</div><div class="account-dual-quote"><div class="account-quote-leg"><div class="account-quote-primary '+cc(a2TotalExpiry)+'">'+fmtS(a2TotalExpiry)+'</div><div class="account-quote-label">Expiry</div></div><div class="account-quote-slash">/</div>'+rikiExitAlternatives_(a2TotalExpiry,a2OpenContracts,'account')+'</div></div></div>'+
 '<div class="prow"><div class="pbg"><div class="pfill" style="width:'+Math.min(p2,100)+'%;background:'+pc(p2)+'"></div></div><div class="ppct" style="color:'+pc(p2)+'">'+p2+'%</div></div>'+
 '<div class="ptgt">of '+fmt(g2)+' target</div></div>'+
-'<div class="wtot"><div class="grand-total-row"><div class="grand-total-title-wrap"><div class="grand-total-title">Grand Total</div><div class="grand-total-side-stack"><span class="grand-total-pc">'+grandCalls+'C</span><span class="grand-total-side-slash">/</span><span class="grand-total-pc">'+grandPuts+'P</span><span class="grand-total-side-expiry'+(grandSideExpiry.call===null?' empty':'')+'" title="Open CALL expiry credit">'+(grandSideExpiry.call===null?'—':fmtS(grandSideExpiry.call))+'</span><span></span><span class="grand-total-side-expiry'+(grandSideExpiry.put===null?' empty':'')+'" title="Open PUT expiry credit">'+(grandSideExpiry.put===null?'—':fmtS(grandSideExpiry.put))+'</span></div></div><div class="grand-dual-quote"><div class="grand-quote-leg"><div class="grand-quote-primary '+cc(grandExpiry)+'">'+fmtS(grandExpiry)+'</div><div class="grand-quote-label">Expiry</div></div><div class="grand-quote-slash">/</div>'+rikiExitAlternatives_(grandExpiry,openContractsTotal,'grand')+'</div></div></div>'+
+'<div class="wtot"><div class="grand-total-row"><div class="grand-total-title-wrap"><div class="grand-total-title">Grand Total</div><div class="grand-total-side-stack"><span class="grand-total-pc">'+grandCalls+'C</span><span class="grand-total-side-slash">/</span><span class="grand-total-pc">'+grandPuts+'P</span><span class="grand-total-side-expiry'+(grandSideExpiry.call===null?' empty':'')+'" title="Open CALL expiry credit">'+(grandSideExpiry.call===null?'—':fmtS(grandSideExpiry.call))+'</span><span></span><span class="grand-total-side-expiry'+(grandSideExpiry.put===null?' empty':'')+'" title="Open PUT expiry credit">'+(grandSideExpiry.put===null?'—':fmtS(grandSideExpiry.put))+'</span></div></div><div class="grand-dual-quote"><div class="grand-quote-leg"><div class="grand-quote-primary '+cc(grandExpiry)+'">'+fmtS(grandExpiry)+dailyMarkup+'</div><div class="grand-quote-label">Expiry</div></div><div class="grand-quote-slash">/</div>'+rikiExitAlternatives_(grandExpiry,openContractsTotal,'grand')+'</div></div></div>'+
 hedgeRow;
 dc.appendChild(card);
 });
@@ -3633,12 +3655,12 @@ bph+='</div>';
 bpc.innerHTML=bph;dcp.appendChild(bpc);
 }
 // Full Risk Lab lives only in the dedicated Risk tab.
-var tickerRows=(d.tickerBreakdown||[]).slice().sort(function(a,b){function expiryTotal_(r){r=r||{};var open=Number(r.openCalls||0)+Number(r.openPuts||0);return money(r.banked||0)+money(r.potential||0)+(3.02*open);}return expiryTotal_(b)-expiryTotal_(a);});
+var tickerRows=(d.tickerBreakdown||[]).filter(function(t){return t&&(Number(t.openCalls)>0||Number(t.openPuts)>0);}).sort(function(a,b){function expiryTotal_(r){r=r||{};var open=Number(r.openCalls||0)+Number(r.openPuts||0);return money(r.banked||0)+money(r.potential||0)+(3.02*open);}return expiryTotal_(b)-expiryTotal_(a);});
 if(tickerRows.length){
 var scope=document.createElement('div');scope.className='ticker-scope';
 var configured=(d.strategyConfig&&d.strategyConfig.targetTickers)||tickerRows.map(function(x){return x.ticker;});
 var configuredLookup={};configured.forEach(function(t){configuredLookup[String(t||'').trim().toUpperCase()]=true;});
-var totalTickerMargin=tickerRows.reduce(function(sum,row){var t=String(row.ticker||'').trim().toUpperCase();return sum+(configuredLookup[t]?Math.max(0,money(row.maintenanceRequirement||0)):0);},0);
+var totalTickerMargin=(d.tickerBreakdown||[]).reduce(function(sum,row){var t=String(row.ticker||'').trim().toUpperCase();return sum+(configuredLookup[t]?Math.max(0,money(row.maintenanceRequirement||0)):0);},0);
 var deployedHead=totalTickerMargin>0?'<div class="ticker-scope-deployed"><span>Reported position margin · PM excluded</span><b>'+fmtS(totalTickerMargin)+'</b></div>':'';
 scope.innerHTML='<div class="ticker-scope-head"><div><div class="ticker-scope-title">Ticker Detail</div><div class="ticker-scope-sub">Sorted by Total · click a ticker for weekly detail</div></div><div class="ticker-scope-head-right">'+deployedHead+'<span class="pill pb">'+tickerRows.length+'</span></div></div>';
 tickerRows.forEach(function(r){
@@ -4282,6 +4304,78 @@ ge('auth-btn').onclick=doAuth;
 // V2.0.70: historical Overview only. Never assign a close snapshot to DATA,
 // live PM, browser persistent cache, accounting, or the live refresh pipeline.
 var RIKI_V270_VIEW='live',RIKI_V270_CLOSE_CACHE=null,RIKI_V270_ID_TOKEN='',RIKI_V270_REQ=0,RIKI_V270_GOOGLE_PENDING=false,RIKI_V270_CLOSE_BUSY=0,RIKI_V270_ABORT=null;
+var RIKI_V294_BASELINE=null,RIKI_V294_BASE_REQ=0,RIKI_V294_BASE_BUSY=false,RIKI_V294_RETRY_AT=0,RIKI_V294_SELECTED='';
+function rikiV294Num_(v){
+ if(typeof v==='number')return Number.isFinite(v)?v:null;
+ if(typeof v!=='string'||!v.trim())return null;
+ var n=v.trim().replace(/[$,\s]/g,'').replace(/−/g,'-');
+ return /^[-+]?\d+(?:\.\d+)?$/.test(n)&&Number.isFinite(Number(n))?Number(n):null;
+}
+function rikiV294WeekTotal_(d,week){
+ if(!d||!week||!Array.isArray(d.archRows)||!Array.isArray(d.dashRows))return null;
+ var rows=d.archRows.concat(d.closedWeekRows||[]).filter(function(r){return rikiDashboardWeekKeyV261_(r[0])===week;});
+ if(rows.length!==1)return null;
+ var row=rows[0],raw=String(row[0]||''),grand=rikiV294Num_(row[6]),exp=(raw.match(/\d{4}-\d{2}-\d{2}/)||[])[0];
+ if(grand===null||!exp)return null;
+ var wi=['THIS WEEK','NEXT WEEK','WEEK AFTER','+3 WEEKS'].findIndex(function(k){return raw.toUpperCase().includes(k);}),count=0;
+ var closed=String(row[11]||'').toUpperCase()==='CLOSED';
+ if(!closed){
+  if(wi<0)return null;
+  var owned=rikiDashboardOwnedWeeksV261_(d)[week];
+  var counts=[];
+  for(var i=1;i<=2;i++){
+   var a=d.dashRows.filter(function(r){return String(r[0]||'').replace(/^A(\d+)$/,'Account $1')==='Account '+i;});
+   if(a.length!==1)return null;
+   var m=String(a[0][3+2*wi]||'').match(/^(\d+)P\s*\/\s*(\d+)C$/i);if(!m)return null;
+   counts.push({p:Number(m[1]),c:Number(m[2])});count+=Number(m[1])+Number(m[2]);
+  }
+  if(rikiDashboardFallbackV261_(owned,counts[0],counts[1])||(count>0&&!owned))return null;
+ }
+ var hedge=d.hedgeCosts||{},h1=hedge['Account 1:'+exp],h2=hedge['Account 2:'+exp];
+ h1=h1===undefined?0:rikiV294Num_(h1);h2=h2===undefined?0:rikiV294Num_(h2);
+ return h1===null||h2===null?null:grand-h1-h2+3.02*count;
+}
+function rikiV294DeltaMarkup_(d,row,grand,comparison){
+ if(!comparison||!comparison.dashboard||!comparison.dateEt||!Number.isFinite(grand))return '';
+ var week=rikiDashboardWeekKeyV261_(row[0]),prior=rikiV294WeekTotal_(comparison.dashboard,week),current=rikiV294WeekTotal_(d,week);
+ if(prior===null||current===null||Math.abs(current-grand)>.005)return '';
+ var delta=Math.round((grand-prior)*100)/100,rounded=Math.round(Math.abs(delta)),sign=delta<0?'−':'+';
+ return '<span class="riki-v294-delta'+(rounded===0?' zero':delta<0?' neg':'')+'" title="Net added since '+comparison.dateEt+' close">'+(rounded===0?'+':sign)+'$'+rounded.toLocaleString('en-US')+'</span>';
+}
+function rikiV294LiveComparison_(d){
+ var today=rikiV270Today_(),b=RIKI_V294_BASELINE;
+ if(!b||b.todayEt!==today||!b.baseline||!d||d.success===false||d.staleData||d.tokenExpired||d.v4Degraded||d.v5Degraded||d.accountingPending||String(d.v5DataRefreshAtEt||d.v4DataRefreshAtEt||'').slice(0,10)!==today)return null;
+ return b.baseline;
+}
+function rikiV294ValidEntry_(e,today){
+ var d=e&&e.dashboard;
+ return !!(e&&/^\d{4}-\d{2}-\d{2}$/.test(e.dateEt)&&e.dateEt<=today&&String(e.capturedAtEt||'').startsWith(e.dateEt+' ')&&d&&d.v5DataRefreshAtEt===e.capturedAtEt&&Array.isArray(d.archRows)&&Array.isArray(d.dashRows)&&Array.isArray(d.tickerBreakdown)&&Array.isArray(d.legacyOwnedPositions)&&!d.pmRisk&&!d.churner);
+}
+function rikiV294ValidResponse_(j,today){
+ return !!(j&&j.success===true&&j.version==='RIKI_PRIVATE_OVERVIEW_HISTORY_V294'&&j.readOnly===true&&j.noSchwabCalls===true&&j.todayEt===today&&(!j.baseline||(rikiV294ValidEntry_(j.baseline,today)&&j.baseline.dateEt===j.previousDateEt&&j.baseline.dateEt<today)));
+}
+function rikiV294RememberBaseline_(j,today){
+ if(!rikiV294ValidResponse_(j,today))return;
+ if(!j.baseline){RIKI_V294_RETRY_AT=Date.now()+120000;return;}
+ RIKI_V294_BASELINE={todayEt:today,baseline:j.baseline};RIKI_V294_RETRY_AT=0;
+}
+function rikiV294RefreshBaseline_(d){
+ var today=rikiV270Today_();
+ if(!isAuthed()||isChurnerMode()||activeTab!=='d'||rikiV270IsHistorical_()||!rikiV270TokenUsable_(RIKI_V270_ID_TOKEN)||RIKI_V294_BASE_BUSY||Date.now()<RIKI_V294_RETRY_AT||(RIKI_V294_BASELINE&&RIKI_V294_BASELINE.todayEt===today))return;
+ if(!d||d.staleData||String(d.v5DataRefreshAtEt||d.v4DataRefreshAtEt||'').slice(0,10)!==today)return;
+ var seq=++RIKI_V294_BASE_REQ;RIKI_V294_BASE_BUSY=true;
+ var ctrl=typeof AbortController==='function'?new AbortController():null,timer;
+ var opts={method:'POST',cache:'no-store',body:new URLSearchParams({action:'v294OverviewHistory',mode:'baseline',credential:RIKI_V270_ID_TOKEN})};if(ctrl)opts.signal=ctrl.signal;
+ var req=fetch(BACKEND,opts).then(function(r){if(!r.ok)throw Error('Unavailable');return r.json();});
+ var deadline=new Promise(function(_,reject){timer=setTimeout(function(){if(ctrl)ctrl.abort();reject(Error('Private baseline timed out'));},20000);});
+ Promise.race([req,deadline]).then(function(j){
+  if(seq!==RIKI_V294_BASE_REQ||today!==rikiV270Today_()||!isAuthed())return;
+  if(j&&j.code==='AUTH_REQUIRED'){rikiV270_ID_TOKEN_CLEAR_();return;}
+  if(!rikiV294ValidResponse_(j,today))throw Error('Unavailable');
+  rikiV294RememberBaseline_(j,today);
+  if(DATA&&activeTab==='d'&&!isChurnerMode()&&!rikiV270IsHistorical_())rikiRenderDashboardCardsV270_(DATA,ge('dc'),ge('dcp'),false);
+ }).catch(function(){if(seq===RIKI_V294_BASE_REQ)RIKI_V294_RETRY_AT=Date.now()+120000;}).finally(function(){clearTimeout(timer);if(seq===RIKI_V294_BASE_REQ)RIKI_V294_BASE_BUSY=false;});
+}
 function rikiV270Today_(){
   try{var p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()),x={};p.forEach(function(a){x[a.type]=a.value;});return x.year+'-'+x.month+'-'+x.day;}catch(e){return '';}
 }
@@ -4289,7 +4383,8 @@ function rikiV270IsHistorical_(){return RIKI_V270_VIEW==='close'&&activeTab==='d
 function rikiV270SyncView_(){
   var box=ge('riki-v270-toggle'),view=ge('riki-v270-close-view'),pd=ge('pd'),live=ge('riki-v270-live'),prev=ge('riki-v270-prev');
   if(!box||!view||!pd)return;
-  if(RIKI_V270_CLOSE_CACHE&&RIKI_V270_CLOSE_CACHE.todayEt!==rikiV270Today_()){RIKI_V270_CLOSE_CACHE=null;if(RIKI_V270_VIEW==='close'){RIKI_V270_VIEW='live';RIKI_V270_GOOGLE_PENDING=false;++RIKI_V270_REQ;}}
+  if(RIKI_V270_CLOSE_CACHE&&RIKI_V270_CLOSE_CACHE.todayEt!==rikiV270Today_()){RIKI_V270_CLOSE_CACHE=null;RIKI_V294_SELECTED='';if(RIKI_V270_VIEW==='close'){RIKI_V270_VIEW='live';RIKI_V270_GOOGLE_PENDING=false;++RIKI_V270_REQ;RIKI_V270_CLOSE_BUSY=0;if(RIKI_V270_ABORT)RIKI_V270_ABORT.abort();RIKI_V270_ABORT=null;}}
+  if(RIKI_V294_BASELINE&&RIKI_V294_BASELINE.todayEt!==rikiV270Today_()){RIKI_V294_BASELINE=null;RIKI_V294_RETRY_AT=0;}
   var enabled=activeTab==='d'&&!isChurnerMode()&&isAuthed(),historical=enabled&&rikiV270IsHistorical_();
   box.hidden=!enabled;view.hidden=!historical;pd.classList.toggle('riki-v270-historical',historical);
   var app=ge('app');if(app)app.classList.toggle('riki-v270-close-open',historical);
@@ -4297,7 +4392,7 @@ function rikiV270SyncView_(){
   if(prev)prev.setAttribute('aria-pressed',historical?'true':'false');
 }
 function rikiV270SelectLive_(skipRender){
-  var was=RIKI_V270_VIEW==='close';if(was){++RIKI_V270_REQ;RIKI_V270_VIEW='live';RIKI_V270_CLOSE_BUSY=0;if(RIKI_V270_ABORT)RIKI_V270_ABORT.abort();RIKI_V270_ABORT=null;}
+  var was=RIKI_V270_VIEW==='close';if(was){RIKI_V270_GOOGLE_PENDING=false;++RIKI_V270_REQ;RIKI_V270_VIEW='live';RIKI_V270_CLOSE_BUSY=0;if(RIKI_V270_ABORT)RIKI_V270_ABORT.abort();RIKI_V270_ABORT=null;}
   rikiV270SyncView_();
   if(was&&!skipRender&&DATA&&activeTab==='d'){renderHeader(DATA);renderDash(DATA);}
 }
@@ -4313,9 +4408,9 @@ function rikiV270TokenUsable_(token){
 }
 function rikiV270AskGoogle_(){
   if(!rikiV270IsHistorical_())return;
-  rikiV270Note_('Previous close · Sign in with Google to view the saved dashboard.');
+  rikiV270Note_('History · Sign in with Google to view saved closing figures.');
   var g=ge('riki-v270-google');if(!g)return;
-  if(typeof RIKI_HF_BUSY_V262!=='undefined'&&RIKI_HF_BUSY_V262){rikiV270Note_('Finish the current Google confirmation, then select Previous close again.');return;}
+  if(typeof RIKI_HF_BUSY_V262!=='undefined'&&RIKI_HF_BUSY_V262){rikiV270Note_('Finish the current Google confirmation, then select History again.');return;}
   if(!window.google||!google.accounts||!google.accounts.id){rikiV270Note_('Google sign-in unavailable. Return to Live and reload RiKi.');return;}
   g.innerHTML='';g.hidden=false;RIKI_V270_GOOGLE_PENDING=true;
   try{google.accounts.id.renderButton(g,{type:'standard',theme:'outline',size:'medium',text:'signin_with'});}catch(e){RIKI_V270_GOOGLE_PENDING=false;rikiV270Note_('Google sign-in unavailable. Return to Live and retry.');}
@@ -4328,40 +4423,55 @@ function rikiV270AcceptGoogle_(credential){
   return false;
 }
 function rikiV270ValidClose_(j,today){
-  var d=j&&j.dashboard,date=String(j&&j.dateEt||'');
-  return !!(j&&j.success===true&&j.version==='RIKI_PREVIOUS_CLOSE_DASHBOARD_V270'&&j.readOnly===true&&j.noSchwabCalls===true&&j.todayEt===today&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&date<today&&String(j.capturedAtEt||'').indexOf(date+' ')===0&&d&&d.v5DataRefreshAtEt===j.capturedAtEt&&Array.isArray(d.dashRows)&&Array.isArray(d.archRows)&&Array.isArray(d.tickerBreakdown)&&Array.isArray(d.legacyOwnedPositions)&&!d.pmRisk&&!d.churner);
+ return rikiV294ValidResponse_(j,today)&&Array.isArray(j.datesEt)&&j.datesEt.every(function(date){return /^\d{4}-\d{2}-\d{2}$/.test(date)&&date<=today;})&&
+ (!j.selected||(rikiV294ValidEntry_(j.selected,today)&&j.selected.dateEt===j.selectedDateEt))&&
+ (!j.comparison||(rikiV294ValidEntry_(j.comparison,today)&&j.comparison.dateEt===j.comparisonDateEt&&j.comparison.dateEt<j.selectedDateEt));
+}
+function rikiV294RenderDates_(j){
+ var w=ge('riki-v294-date-wrap'),select=ge('riki-v294-date');
+ if(!w||!select)return;
+ var dates=j&&j.datesEt||[];
+ w.hidden=!dates.length;
+ select.innerHTML=dates.map(function(d){return '<option value="'+d+'">'+d+'</option>';}).join('');
+ if(j&&j.selectedDateEt)select.value=j.selectedDateEt;
 }
 function rikiV270RenderClose_(j){
-  if(!rikiV270IsHistorical_())return;
-  rikiV270ClearClose_();
-  rikiV270Note_('Previous close · '+j.dateEt+' · Captured '+String(j.capturedAtEt).slice(11)+' ET · Read-only · Live risk not shown');
-  try{rikiRenderDashboardCardsV270_(j.dashboard,ge('riki-v270-close-cards'),ge('riki-v270-close-details'),true);}catch(e){rikiV270ClearClose_();rikiV270Note_('Previous close '+j.dateEt+' could not be displayed. Live dashboard is unchanged.');RIKI_V270_CLOSE_CACHE=null;}
+ if(!rikiV270IsHistorical_())return;
+ rikiV270ClearClose_();rikiV294RenderDates_(j);
+ var e=j.selected;
+ if(!e){rikiV270Note_('No verified closing snapshot'+(j.selectedDateEt?' for '+j.selectedDateEt:' available yet')+'.');return;}
+ rikiV270Note_(e.dateEt+' · Captured '+String(e.capturedAtEt).slice(11)+' ET · Read-only'+(j.comparison?' · Net added vs '+j.comparison.dateEt:' · Previous closing figures unavailable'));
+ try{rikiRenderDashboardCardsV270_(e.dashboard,ge('riki-v270-close-cards'),ge('riki-v270-close-details'),true,j.comparison||null);}catch(e){rikiV270ClearClose_();rikiV270Note_('Closing figures could not be displayed. Live dashboard is unchanged.');RIKI_V270_CLOSE_CACHE=null;}
 }
 function rikiV270LoadClose_(){
-  if(!rikiV270IsHistorical_()||RIKI_V270_CLOSE_BUSY)return;
-  if(!rikiV270TokenUsable_(RIKI_V270_ID_TOKEN)){rikiV270_ID_TOKEN_CLEAR_();rikiV270AskGoogle_();return;}
-  var seq=++RIKI_V270_REQ,today=rikiV270Today_(),credential=RIKI_V270_ID_TOKEN;
-  rikiV270ClearClose_();rikiV270Note_('Loading previous close…');
-  var ctrl=typeof AbortController==='function'?new AbortController():null,timer;RIKI_V270_CLOSE_BUSY=seq;RIKI_V270_ABORT=ctrl;
-  var opts={method:'POST',cache:'no-store',body:new URLSearchParams({action:'v270PreviousClose',credential:credential})};if(ctrl)opts.signal=ctrl.signal;
-  var request=fetch(BACKEND,opts).then(function(r){if(!r.ok)throw Error('Close snapshot unavailable');return r.json();});
-  var deadline=new Promise(function(_,reject){timer=setTimeout(function(){if(ctrl)ctrl.abort();reject(Error('Close snapshot timed out'));},20000);});
-  return Promise.race([request,deadline]).then(function(j){
-    if(seq!==RIKI_V270_REQ||!rikiV270IsHistorical_()||today!==rikiV270Today_())return;
-    if(j&&j.code==='AUTH_REQUIRED'){rikiV270_ID_TOKEN_CLEAR_();rikiV270AskGoogle_();return;}
-    if(!rikiV270ValidClose_(j,today)){rikiV270Note_('Previous close'+(j&&/^\d{4}-\d{2}-\d{2}$/.test(String(j.expectedDateEt||''))?' · '+j.expectedDateEt:'')+' · No verified snapshot available. Return to Live or try again.');return;}
-    RIKI_V270_CLOSE_CACHE=j;rikiV270RenderClose_(j);
-  }).catch(function(){if(seq===RIKI_V270_REQ&&rikiV270IsHistorical_())rikiV270Note_('Previous close unavailable. Live dashboard is unchanged. Select Previous close to retry.');}).finally(function(){clearTimeout(timer);if(RIKI_V270_CLOSE_BUSY===seq){RIKI_V270_CLOSE_BUSY=0;RIKI_V270_ABORT=null;}});
+ if(!rikiV270IsHistorical_()||RIKI_V270_CLOSE_BUSY)return;
+ if(!rikiV270TokenUsable_(RIKI_V270_ID_TOKEN)){rikiV270_ID_TOKEN_CLEAR_();rikiV270ClearClose_();rikiV270AskGoogle_();return;}
+ var seq=++RIKI_V270_REQ,today=rikiV270Today_(),credential=RIKI_V270_ID_TOKEN,date=RIKI_V294_SELECTED;
+ rikiV270ClearClose_();rikiV270Note_('Loading closing figures…');
+ var ctrl=typeof AbortController==='function'?new AbortController():null,timer;RIKI_V270_CLOSE_BUSY=seq;RIKI_V270_ABORT=ctrl;
+ var opts={method:'POST',cache:'no-store',body:new URLSearchParams({action:'v294OverviewHistory',mode:'history',dateEt:date,credential:credential})};if(ctrl)opts.signal=ctrl.signal;
+ var request=fetch(BACKEND,opts).then(function(r){if(!r.ok)throw Error('History unavailable');return r.json();});
+ var deadline=new Promise(function(_,reject){timer=setTimeout(function(){if(ctrl)ctrl.abort();reject(Error('History timed out'));},20000);});
+ return Promise.race([request,deadline]).then(function(j){
+  if(seq!==RIKI_V270_REQ||!rikiV270IsHistorical_()||today!==rikiV270Today_())return;
+  if(j&&j.code==='AUTH_REQUIRED'){rikiV270_ID_TOKEN_CLEAR_();rikiV270AskGoogle_();return;}
+  if(!rikiV270ValidClose_(j,today)||(date&&j.selectedDateEt!==date)){rikiV270Note_('No verified snapshot available. Select a date or History to retry.');return;}
+  rikiV294RememberBaseline_(j,today);RIKI_V270_CLOSE_CACHE=j;RIKI_V294_SELECTED=j.selectedDateEt||'';rikiV270RenderClose_(j);
+ }).catch(function(){if(seq===RIKI_V270_REQ&&rikiV270IsHistorical_())rikiV270Note_('History unavailable. Live dashboard is unchanged. Select History to retry.');}).finally(function(){clearTimeout(timer);if(RIKI_V270_CLOSE_BUSY===seq){RIKI_V270_CLOSE_BUSY=0;RIKI_V270_ABORT=null;}});
 }
 function rikiV270_ID_TOKEN_CLEAR_(){RIKI_V270_ID_TOKEN='';}
+function rikiV294ChooseDate_(date){
+ if(!rikiV270IsHistorical_()||!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+ ++RIKI_V270_REQ;if(RIKI_V270_ABORT)RIKI_V270_ABORT.abort();RIKI_V270_ABORT=null;RIKI_V270_CLOSE_BUSY=0;
+ RIKI_V294_SELECTED=date;RIKI_V270_CLOSE_CACHE=null;rikiV270ClearClose_();return rikiV270LoadClose_();
+}
 function rikiV270SelectClose_(){
-  if(!isAuthed()||isChurnerMode()||activeTab!=='d')return;
-  if(RIKI_V270_CLOSE_BUSY&&rikiV270IsHistorical_())return;
-  if(RIKI_V270_CLOSE_CACHE&&RIKI_V270_CLOSE_CACHE.todayEt!==rikiV270Today_())RIKI_V270_CLOSE_CACHE=null;
-  RIKI_V270_VIEW='close';rikiV270SyncView_();var p=ge('pd');if(p)p.scrollTop=0;
-  var saved=RIKI_V270_CLOSE_CACHE,today=rikiV270Today_();
-  if(rikiV270ValidClose_(saved,today)){rikiV270RenderClose_(saved);return;}
-  RIKI_V270_CLOSE_CACHE=null;rikiV270ClearClose_();return rikiV270LoadClose_();
+ if(!isAuthed()||isChurnerMode()||activeTab!=='d')return;
+ if(RIKI_V270_CLOSE_BUSY&&rikiV270IsHistorical_())return;
+ if(RIKI_V270_CLOSE_CACHE&&RIKI_V270_CLOSE_CACHE.todayEt!==rikiV270Today_()){RIKI_V270_CLOSE_CACHE=null;RIKI_V294_SELECTED='';}
+ RIKI_V270_VIEW='close';rikiV270SyncView_();var p=ge('pd');if(p)p.scrollTop=0;
+ // Always refresh the date index on entry, so today's newly verified close is available.
+ RIKI_V294_SELECTED='';RIKI_V270_CLOSE_CACHE=null;rikiV270ClearClose_();rikiV294RenderDates_(null);return rikiV270LoadClose_();
 }
 
 // Auth + Face ID helpers
@@ -4371,6 +4481,7 @@ function onGoogleSignIn(response){
 try {
 var payload = JSON.parse(atob(response.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
 if(payload.email !== ALLOWED_EMAIL){ if(RIKI_V270_GOOGLE_PENDING&&rikiV270IsHistorical_()){rikiV270Note_('Choose your authorized RiKi Google account.');return;}ge('auth-err').style.display='block'; return; }
+if(RIKI_PREF94.auth&&activeTab==='q'){RIKI_PREF94.auth=false;ge('prefs94-google').hidden=true;RIKI_V270_ID_TOKEN=response.credential;rikiPrefsSync94_();return;}
 if(typeof rikiV270AcceptGoogle_==='function'&&rikiV270AcceptGoogle_(response.credential))return;
 
 localStorage.setItem('riki_google_email', payload.email);
@@ -4387,7 +4498,8 @@ if(gap <= 8*60*60*1000){
 localStorage.setItem('riki_last_active', String(Date.now()));
 return false;
 }
-RIKI_V271_TAB_REV={};++RIKI_V271_TAB_REQUEST;RIKI_V270_CLOSE_CACHE=null;rikiV270_ID_TOKEN_CLEAR_();rikiV270SelectLive_(true);RIKI_V270_GOOGLE_PENDING=false;rikiV270ClearClose_();
+clearTimeout(RIKI_PREF94.timer);RIKI_PREF94={rev:{},dirty:{},pending:{},busy:false,again:false,auth:false,timer:0};ge('prefs94-google').hidden=true;
+RIKI_V271_TAB_REV={};++RIKI_V271_TAB_REQUEST;RIKI_V270_CLOSE_CACHE=null;RIKI_V294_BASELINE=null;RIKI_V294_SELECTED='';++RIKI_V294_BASE_REQ;RIKI_V294_BASE_BUSY=false;RIKI_V294_RETRY_AT=0;rikiV294RenderDates_(null);rikiV270_ID_TOKEN_CLEAR_();rikiV270SelectLive_(true);RIKI_V270_GOOGLE_PENDING=false;rikiV270ClearClose_();
 ['dw','dc','dcp','ptb','hc','nc-section','cancel-section','tally-section'].forEach(function(id){
 var el = ge(id);
 if(el) el.innerHTML = '';
@@ -6288,6 +6400,106 @@ function rikiV271ReadShared_(key,lane,start,signal){
 
 // V287: coalesce same-tick quad probe starts after their shared preflight.
 // Each waiter keeps its own AbortSignal; cancelling one never cancels another.
+var RIKI_PREF94={rev:{},dirty:{},pending:{},busy:false,again:false,auth:false,timer:0};
+function rikiUsage94_(q){
+ var label=ge('usage94'),bar=ge('usage94-bar'),detail=ge('usage94-detail');
+ if(!label)return;
+ if(!q||q.estimateAvailable===false||!q.scanCeiling){label.textContent='Fetch estimate unavailable';bar.style.width='0';detail.textContent='';return;}
+ var ratio=Math.min(1,q.estimatedCalls/q.scanCeiling),fmt=function(v){return Number.isFinite(v)?v.toLocaleString('en-US'):'—';};
+ label.textContent='Rolling fetch ≈ '+fmt(q.estimatedCalls)+' / '+fmt(q.scanCeiling);
+ bar.style.width=(ratio*100)+'%';bar.style.background='hsl('+(ratio<.7?158-108*ratio/.7:50*(1-ratio)/.3)+',60%,51%)';
+ detail.textContent='Today ET · '+fmt(q.scansToday)+(q.scansToday===1?' scan':' scans')+' · Screener '+fmt(q.screenerToday)+' · Core '+fmt(q.coreToday);
+}
+var RIKI_USAGE_READ94=0;
+function rikiUsageRead94_(){
+ var seq=++RIKI_USAGE_READ94,previous=RIKI_V287_LAST_QUOTA;
+ fetch(BACKEND+'?action=screenerQuotaV287&_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){if(seq!==RIKI_USAGE_READ94)return;if(j.success&&j.quota)rikiV287SetQuota_(j.quota);else throw Error();}).catch(function(){if(seq===RIKI_USAGE_READ94&&previous===RIKI_V287_LAST_QUOTA)rikiUsage94_(null);});
+}
+function rikiPrefsStatus94_(s){ge('prefs94').textContent=s;}
+// Persist only the revision of the locally saved filters and whether they still need sending.
+function rikiPrefsMark94_(slot,rev,dirty){
+ try{localStorage.setItem('riki_sync94_'+slot,JSON.stringify({rev:rev,dirty:dirty}));}catch(ignore){}
+}
+function rikiPrefsRestore94_(slot){
+ try{var v=JSON.parse(localStorage.getItem('riki_sync94_'+slot)||'null');
+  if(v&&Number.isSafeInteger(v.rev)&&v.rev>=0)return v;
+ }catch(ignore){}
+ return {rev:0,dirty:false};
+}
+function rikiPrefsEdit94_(slot){
+ var a=RIKI_PREF94;delete a.pending[slot];a.dirty[slot]=true;
+ if(a.rev[slot]===undefined)a.rev[slot]=rikiPrefsRestore94_(slot).rev;
+ rikiPrefsMark94_(slot,a.rev[slot],true);
+ if(typeof isAuthed==='function'&&isAuthed())rikiPrefsStatus94_('Sync pending');
+ clearTimeout(a.timer);a.timer=setTimeout(rikiPrefsSync94_,450);
+}
+function rikiPrefsApply94_(){
+ var a=RIKI_PREF94;
+ Object.keys(a.pending).forEach(function(slot){
+  var pane=rikiV280Pane_(slot),x=rikiV280Session_(slot),record=a.pending[slot];
+  if(a.dirty[slot]||x.busy()||(pane.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select')))return;
+  x.applyPrefs(record.settings);a.rev[slot]=record.rev;rikiPrefsMark94_(slot,record.rev,false);delete a.pending[slot];
+  if(!Object.keys(a.pending).length)rikiPrefsStatus94_('Synced');
+ });
+}
+function rikiPrefsSign94_(){
+ var a=RIKI_PREF94;
+ if(rikiV270TokenUsable_(RIKI_V270_ID_TOKEN))return rikiPrefsSync94_();
+ if(!window.google||!google.accounts||!google.accounts.id||RIKI_HF_BUSY_V262){rikiPrefsStatus94_('Retry sync');return;}
+ var host=ge('prefs94-google');host.innerHTML='';host.hidden=false;a.auth=true;
+ google.accounts.id.renderButton(host,{type:'standard',size:'medium',theme:'outline'});
+}
+function rikiPrefsSync94_(){
+ var a=RIKI_PREF94;
+ if(typeof isAuthed!=='function'||!isAuthed())return;
+ if(a.busy){a.again=true;return;}
+ if(!rikiV270TokenUsable_(RIKI_V270_ID_TOKEN)){rikiPrefsStatus94_('Sign in to sync');return;}
+ var edits={};
+ RIKI_V280_SLOTS.forEach(function(k){
+  if(a.rev[k]!==undefined||a.pending[k])return;
+  var local=rikiPrefsRestore94_(k);
+  if(local.dirty&&rikiV280Session_(k).hasPrefs()){a.rev[k]=local.rev;a.dirty[k]=true;}
+ });
+ Object.keys(a.dirty).forEach(function(k){
+  if(a.rev[k]!==undefined)edits[k]={rev:a.rev[k],settings:rikiV280Session_(k).prefs()};
+ });
+ a.busy=true;rikiPrefsStatus94_('Syncing…');
+ var ctrl=new AbortController(),timer=setTimeout(function(){ctrl.abort();},18000);
+ return fetch(BACKEND,{method:'POST',cache:'no-store',signal:ctrl.signal,body:new URLSearchParams({action:'v294ScreenPrefs',credential:RIKI_V270_ID_TOKEN,edits:JSON.stringify(edits)})})
+ .then(function(r){return r.json();}).then(function(j){
+  if(a!==RIKI_PREF94)return;
+  if(j.code==='AUTH_REQUIRED'){rikiV270_ID_TOKEN_CLEAR_();rikiPrefsStatus94_('Sign in to sync');return;}
+  if(!j.success||!j.panes)throw Error();
+  var conflict=false;
+  RIKI_V280_SLOTS.forEach(function(k){
+   var record=j.panes[k],x=rikiV280Session_(k),sent=edits[k];
+   if((j.conflicts||[]).includes(k)){
+    conflict=true;delete a.dirty[k];
+    if(record){a.pending[k]=record;return;}
+    a.rev[k]=0;rikiPrefsMark94_(k,0,false);return;
+   }
+   if(sent&&JSON.stringify(sent.settings)===JSON.stringify(x.prefs()))delete a.dirty[k];
+   if(a.dirty[k]){
+    // Only an acknowledged write advances the revision under an in-flight edit.
+    if(sent&&record)a.rev[k]=record.rev;
+    rikiPrefsMark94_(k,a.rev[k],true);a.again=true;return;
+   }
+   if(record&&sent){a.rev[k]=record.rev;rikiPrefsMark94_(k,record.rev,false);delete a.pending[k];}
+   else if(record&&record.rev!==a.rev[k])a.pending[k]=record;
+   if(!record){
+    a.rev[k]=0;
+    if(x.hasPrefs()&&!sent){a.dirty[k]=true;a.again=true;}
+   }
+  });
+  rikiPrefsApply94_();rikiPrefsStatus94_(conflict?'Newer settings loaded':Object.keys(a.pending).length?'Sync pending':'Synced');
+ }).catch(function(){if(a===RIKI_PREF94)rikiPrefsStatus94_('Retry sync');}).finally(function(){
+  clearTimeout(timer);a.busy=false;if(a.again&&a===RIKI_PREF94){a.again=false;rikiPrefsSync94_();}
+ });
+}
+function rikiScreenEnter94_(){
+ if(activeTab!=='q'||document.visibilityState!=='visible')return;
+ rikiUsageRead94_();rikiPrefsSync94_();
+}
 var RIKI_V287_PROBE_QUEUE=new Map(),RIKI_V287_LAST_QUOTA=null;
 function rikiV287Pack_(list){
  var common={},keys=Object.keys(list[0]).filter(function(k){return k!=="action"&&k!=="_";}),vary=[];
@@ -6307,7 +6519,8 @@ function rikiV287QuotaText_(quota){
  return "URL Fetch estimate · "+n.toLocaleString()+" / "+cap.toLocaleString()+" warning threshold · not Google’s live quota";
 }
 function rikiV287SetQuota_(quota){
- if(!quota)return;RIKI_V287_LAST_QUOTA=quota;
+ if(!quota||quota.asOfMs&&RIKI_V287_LAST_QUOTA&&quota.asOfMs<RIKI_V287_LAST_QUOTA.asOfMs)return;RIKI_V287_LAST_QUOTA=quota;
+ if(typeof rikiUsage94_==='function')rikiUsage94_(quota);
  document.querySelectorAll('[id$="scr-v287-quota"]').forEach(function(el){el.textContent=rikiV287QuotaText_(quota);});
  var warning=rikiV288QuotaWarning_(quota);
  document.querySelectorAll('[id$="scr-v288-quota-warning"]').forEach(function(el){el.textContent=warning;el.hidden=!warning;});
@@ -6515,9 +6728,9 @@ function rikiScreenParseTickerText_(txt){return String(txt||'').toUpperCase().sp
 function rikiScreenLoadSettings_(){
   var d={side:slot==='b'||slot==='d'?'CALL':'PUT',expiryMode:slot==='c'||slot==='d'?'NEXT':'FRIDAY',specificExpiry:rikiV280WeeklyExpiry_(new Date(),slot==='c'||slot==='d',((window.DATA||{}).holidayFriday||{}).weeks),fullWeek:false,minBid:.02,minOtm:20,maxOtm:60,maxBeta:6,maxEpr:100,minStability:50,minMarketCapB:10,eprMode:'AUTO',minPrice:15,maxPrice:1500,minVolume:1500000,minOi:0,chainBudget:180,targetHits:25,minDte:1,excludeEarnings:false,excludeLeveraged:true,stressSafeOnly:false,custom:'',excluded:'',metaUrl:rikiScreenBackendUrl_(),viewMode:'TICKER',sortMode:'OPP'};
   try{var raw=localStorage.getItem(RIKI_SCREEN_KEY)||(!secondary&&localStorage.getItem('riki_income_screener_v151_settings'))||'{}',x=JSON.parse(raw);Object.keys(x||{}).forEach(function(k){d[k]=x[k];});}catch(e){}
-  d.metaUrl=rikiScreenBackendUrl_()||d.metaUrl||'';if(!d.specificExpiry)d.specificExpiry=rikiScreenNextFriday_();if(['FRIDAY','NEXT','DATE'].indexOf(d.expiryMode)<0)d.expiryMode='FRIDAY';if(['AUTO','30','40','50'].indexOf(String(d.eprMode))<0)d.eprMode='AUTO';if(['TICKER','ALL'].indexOf(d.viewMode)<0)d.viewMode='TICKER';if(['OPP','SPXEFF','SPXONE','PNREFF','NET','SCORE','EST'].indexOf(d.sortMode)<0)d.sortMode='OPP';try{if(!localStorage.getItem('riki_screener_v224_opp_default')){d.sortMode='OPP';localStorage.setItem('riki_screener_v224_opp_default','1');localStorage.setItem(RIKI_SCREEN_KEY,JSON.stringify(d));}}catch(e){}return d;
+  d.metaUrl=rikiScreenBackendUrl_()||d.metaUrl||'';if(!d.specificExpiry)d.specificExpiry=rikiScreenNextFriday_();if(['FRIDAY','NEXT','DATE'].indexOf(d.expiryMode)<0)d.expiryMode='FRIDAY';if(['AUTO','30','40','50'].indexOf(String(d.eprMode))<0)d.eprMode='AUTO';if(['TICKER','ALL'].indexOf(d.viewMode)<0)d.viewMode='TICKER';if(['OPP','SPXEFF','SPXONE','PNREFF','NET','SCORE','EST'].indexOf(d.sortMode)<0)d.sortMode='OPP';try{if(!localStorage.getItem('riki_screener_v224_opp_default')){d.sortMode='OPP';localStorage.setItem('riki_screener_v224_opp_default','1');if(localStorage.getItem(RIKI_SCREEN_KEY))localStorage.setItem(RIKI_SCREEN_KEY,JSON.stringify(d));}}catch(e){}return d;
 }
-function rikiScreenSaveSettings_(s){try{localStorage.setItem(RIKI_SCREEN_KEY,JSON.stringify(s));}catch(e){}rikiV280Header_(s);}
+function rikiScreenSaveSettings_(s){rikiPrefsEdit94_(slot);try{localStorage.setItem(RIKI_SCREEN_KEY,JSON.stringify(s));}catch(e){}rikiV280Header_(s);}
 function rikiScreenReadControls_(){return{side:rikiScreenEl_('scr-side').value,expiryMode:rikiScreenEl_('scr-exp').value,specificExpiry:String(rikiScreenEl_('scr-expdate').value||''),fullWeek:!!(rikiScreenEl_('scr-v290-week')||{}).checked,minBid:rikiScreenN_(rikiScreenEl_('scr-minbid').value,.02),minOtm:rikiScreenN_(rikiScreenEl_('scr-minotm').value,20),maxOtm:rikiScreenN_(rikiScreenEl_('scr-maxotm').value,60),maxBeta:rikiScreenN_(rikiScreenEl_('scr-maxbeta').value,6),maxEpr:rikiScreenN_(rikiScreenEl_('scr-maxepr').value,100),minStability:rikiScreenN_(rikiScreenEl_('scr-minstability').value,50),minMarketCapB:Math.max(0,rikiScreenN_(rikiScreenEl_('scr-minmcap').value,10)),eprMode:String((rikiScreenEl_('scr-eprmode')||{}).value||'AUTO'),minPrice:rikiScreenN_(rikiScreenEl_('scr-minprice').value,15),maxPrice:rikiScreenN_(rikiScreenEl_('scr-maxprice').value,1500),minVolume:rikiScreenN_(rikiScreenEl_('scr-minvol').value,1500000),minOi:rikiScreenN_(rikiScreenEl_('scr-minoi').value,0),chainBudget:Math.max(20,Math.min(500,Math.round(rikiScreenN_(rikiScreenEl_('scr-budget').value,180)))),targetHits:Math.max(3,Math.min(80,Math.round(rikiScreenN_(rikiScreenEl_('scr-targethits').value,25)))),minDte:Math.max(0,Math.round(rikiScreenN_(rikiScreenEl_('scr-mindte').value,1))),excludeEarnings:false,excludeLeveraged:rikiScreenEl_('scr-exlev').checked,stressSafeOnly:rikiScreenEl_('scr-stresssafe').checked,custom:String(rikiScreenEl_('scr-custom').value||'').toUpperCase(),excluded:String(rikiScreenEl_('scr-exclude').value||'').toUpperCase(),metaUrl:rikiScreenBackendUrl_(),viewMode:RIKI_SCREEN_VIEW,sortMode:RIKI_SCREEN_SORT};}
 function rikiScreenApplySettings_(s){var map={side:'scr-side',expiryMode:'scr-exp',specificExpiry:'scr-expdate',minBid:'scr-minbid',minOtm:'scr-minotm',maxOtm:'scr-maxotm',maxBeta:'scr-maxbeta',maxEpr:'scr-maxepr',minStability:'scr-minstability',minMarketCapB:'scr-minmcap',eprMode:'scr-eprmode',minPrice:'scr-minprice',maxPrice:'scr-maxprice',minVolume:'scr-minvol',minOi:'scr-minoi',chainBudget:'scr-budget',targetHits:'scr-targethits',minDte:'scr-mindte',custom:'scr-custom',excluded:'scr-exclude'};Object.keys(map).forEach(function(k){var el=rikiScreenEl_(map[k]);if(el&&s[k]!==undefined)el.value=s[k];});var be=rikiScreenEl_('scr-metaurl');if(be){be.value=rikiScreenBackendUrl_()||s.metaUrl||'';be.readOnly=true;}if(rikiScreenEl_('scr-v290-week'))rikiScreenEl_('scr-v290-week').checked=s.fullWeek===true;rikiScreenEl_('scr-exlev').checked=s.excludeLeveraged!==false;rikiScreenEl_('scr-stresssafe').checked=!!s.stressSafeOnly;RIKI_SCREEN_VIEW=s.viewMode||'TICKER';RIKI_SCREEN_SORT=s.sortMode||'OPP';rikiScreenToggleExpiryDate_();var em=rikiScreenEl_('scr-eprmode');if(em)em.classList.toggle('scr-epr-preset-on',String(em.value||'AUTO')!=='AUTO');rikiScreenRenderManualExclusions_();rikiScreenUpdateViewButtons_();rikiScreenUpdateSortControl_();}
 function rikiScreenToggleExpiryDate_(){var mode=(rikiScreenEl_('scr-exp')||{}).value,wrap=rikiScreenEl_('scr-expdate-wrap');if(wrap)wrap.style.display=mode==='DATE'?'flex':'none';}
@@ -6525,7 +6738,7 @@ function rikiScreenStatus_(msg,tone){var el=rikiScreenEl_('scr-status');if(!el)r
 function rikiScreenProgress_(p){var el=rikiScreenEl_('scr-progress-bar');if(el)el.style.width=Math.max(0,Math.min(100,p||0))+'%';var compact=rikiScreenEl_('scr-v280-progress');if(compact)compact.style.width=Math.max(0,Math.min(100,p||0))+'%';}
 function rikiScreenSetBusy_(b){RIKI_SCREEN_BUSY=!!b;var a=rikiScreenEl_('scr-scan'),r=rikiScreenEl_('scr-riki'),c=rikiScreenEl_('scr-clear'),e=rikiScreenEl_('scr-earnings'),stop=rikiScreenEl_('scr-stop');if(a){a.disabled=RIKI_SCREEN_BUSY;a.textContent=RIKI_SCREEN_BUSY?'Scanning…':'Scan Market';}if(r){r.disabled=RIKI_SCREEN_BUSY;r.textContent=RIKI_SCREEN_BUSY?'Scanning…':'RiKi Tickers Only';}if(c)c.disabled=RIKI_SCREEN_BUSY;if(e)e.disabled=RIKI_SCREEN_BUSY;if(stop){var canStop=!!(RIKI_SCREEN_BUSY&&RIKI_SCREEN_ACTIVE_SCAN);stop.style.display=canStop?'inline-flex':'none';stop.disabled=!canStop;}var runBtn=rikiScreenEl_('scr-v280-run'),stopBtn=rikiScreenEl_('scr-v280-stop');if(runBtn){runBtn.disabled=RIKI_SCREEN_BUSY;runBtn.textContent=RIKI_SCREEN_BUSY?'Scanning…':'Run';}if(stopBtn)stopBtn.disabled=!RIKI_SCREEN_BUSY;var override=rikiScreenEl_('scr-v291-guard');if(override)override.disabled=RIKI_SCREEN_BUSY;} 
 function rikiScreenAssertActive_(run){if(RIKI_SCREEN_ACTIVE_SCAN!==run||run.cancelled){var e=Error('Scan stopped');e.name='AbortError';throw e;}}
-function rikiScreenStop_(){var run=RIKI_SCREEN_ACTIVE_SCAN;if(!run)return;run.cancelled=true;RIKI_SCREEN_ACTIVE_SCAN=null;rikiV271CancelWorker_();if(run.controller)try{run.controller.abort();}catch(e){}RIKI_SCREEN_LAST_PROBE=run.previousProbe;RIKI_SCREEN_LAST_META=run.previousMeta;RIKI_SCREEN_LAST_POST=run.previousPost;RIKI_V271_RUN_LABEL=run.previousLabel;rikiV280Header_();rikiScreenSetBusy_(false);rikiScreenProgress_(0);rikiScreenStatus_('Scan stopped · previous results preserved. Correct the inputs and scan again.');}
+function rikiScreenStop_(){var run=RIKI_SCREEN_ACTIVE_SCAN;if(!run)return;run.cancelled=true;RIKI_SCREEN_ACTIVE_SCAN=null;rikiV271CancelWorker_();if(run.controller)try{run.controller.abort();}catch(e){}RIKI_SCREEN_LAST_PROBE=run.previousProbe;RIKI_SCREEN_LAST_META=run.previousMeta;RIKI_SCREEN_LAST_POST=run.previousPost;RIKI_V271_RUN_LABEL=run.previousLabel;rikiV280Header_();rikiScreenSetBusy_(false);rikiPrefsApply94_();rikiScreenProgress_(0);rikiScreenStatus_('Scan stopped · previous results preserved. Correct the inputs and scan again.');}
 function rikiScreenCurrentPmRisk_(){return rikiScreenBestPmRisk_();}
 function rikiScreenRiskRows_(){return (((rikiScreenCurrentPmRisk_()||{}).rows)||[]).filter(function(r){return r&&r.isPortfolioMargin===true&&r.ticker;});}
 function rikiScreenRiskMap_(){var map={};rikiScreenRiskRows_().forEach(function(r){var t=String(r.ticker||'').toUpperCase();if(!map[t])map[t]=r;});return map;}
@@ -6880,7 +7093,7 @@ function rikiV290ExpiryTag_(r,label){
 function rikiV280Header_(settings){var title=rikiScreenEl_('scr-v280-title'),label=rikiScreenEl_('scr-v280-label');if(!title||!label)return;settings=settings||rikiScreenReadControls_();var expiry=rikiScreenResolveExpiry_(settings),expired=!!expiry&&expiry<rikiV280EtToday_(),side=settings.side||'PUT';title.textContent='Income Screener · '+(settings.fullWeek?rikiV290WeekLabel_(expiry):(expiry||'Choose expiry'))+' · '+side;title.className='scr-v280-title '+side.toLowerCase();var risk=(window.DATA||{}).pmRisk,provisional=(typeof rikiPmSizingEstimateLabelV273_==='function'&&rikiPmSizingEstimateLabelV273_(risk))||(rikiPmTravelIbitExceptionV266_(risk)?'Travel beta estimate':''),results=RIKI_V271_RUN_LABEL,pmUnavailable=!!(results&&RIKI_SCREEN_RESULTS.length&&!RIKI_SCREEN_RESULTS.some(function(r){return r.portfolioSizing&&r.portfolioSizing.qty&&!r.portfolioSizing.blocked;})),toolbox=results&&['30','40','50'].indexOf(String(results.eprMode))>=0?String(results.eprMode)+'%':'',actual=RIKI_SCREEN_RESULTS.length?Array.from(new Set(RIKI_SCREEN_RESULTS.map(function(x){return x.expiry;}))).join(' / '):results&&results.expiry,previous=!!(results&&((results.fullWeek?results.expiry:actual)!==expiry||!!results.fullWeek!==!!settings.fullWeek||results.side!==side||results.scope!==rikiV280Scope_()));label.textContent=(expired?'Expired date · choose another expiry · ':'')+(RIKI_SCREEN_SELECTED_ACCOUNT_V19||'Select portfolio account')+(provisional?' · PROVISIONAL OPPORTUNITY · '+provisional:'')+(previous?' · Previous scan: '+results.side+' '+(results.fullWeek?rikiV290WeekLabel_(results.expiry):actual)+' · '+(results.scope==='RIKI'?'RiKi':'Market'):'')+(pmUnavailable?' · PM sizing unavailable':'')+(toolbox?' · EPR toolbox '+toolbox:'')+(RIKI_V291_OVERRIDE?' · SPX 85% override':'');label.className='scr-v280-label'+(pmUnavailable||toolbox||provisional||expired||previous||RIKI_V291_OVERRIDE?' warn':'');var max=rikiScreenEl_('scr-v280-max');if(max)max.textContent=RIKI_V280_MAX===slot?'Restore':'Maximize';}
 function rikiV280Scope_(){var el=rikiScreenEl_('scr-v280-scope');return el&&el.value==='RIKI'?'RIKI':'MARKET';}
 function rikiV283ScopeUi_(scope){scope=scope==='RIKI'?'RIKI':'MARKET';var el=rikiScreenEl_('scr-v280-scope'),market=rikiScreenEl_('scr-v283-scope-market'),riki=rikiScreenEl_('scr-v283-scope-riki');if(el)el.value=scope;if(market)market.setAttribute('aria-pressed',String(scope==='MARKET'));if(riki)riki.setAttribute('aria-pressed',String(scope==='RIKI'));return scope;}
-function rikiV280SaveScope_(scope){scope=rikiV283ScopeUi_(scope);try{localStorage.setItem(RIKI_SCREEN_KEY+'_scope',scope);}catch(e){}rikiV280Header_();}
+function rikiV280SaveScope_(scope){rikiPrefsEdit94_(slot);scope=rikiV283ScopeUi_(scope);try{localStorage.setItem(RIKI_SCREEN_KEY+'_scope',scope);}catch(e){}rikiV280Header_();}
 
 function rikiScreenRefreshEarnings_(){if(!RIKI_SCREEN_BUSY)rikiScreenLoadConfirmedEarnings_();}
 function rikiScreenStartScope_(scope){
@@ -6892,7 +7105,8 @@ function rikiScreenStartScope_(scope){
   if(settings.expiryMode==='DATE'&&!/^\d{4}-\d{2}-\d{2}$/.test(settings.specificExpiry)){rikiScreenStatus_('Choose a specific expiry date.','err');return;}
   if(!settings.resolvedExpiry||settings.resolvedExpiry<rikiV280EtToday_()||(settings.weekFrom&&settings.weekFrom>settings.resolvedExpiry)){rikiScreenStatus_('Expiry has passed · select a new date or weekly mode.','err');return;}
   if(scope==='RIKI'&&!rikiTickers.length){rikiScreenStatus_('No RiKi ticker list found in Controls.','err');return;}
-  rikiV280SaveScope_(scope);rikiScreenSaveSettings_(settings);
+  if(rikiV280Scope_()!==scope)rikiV280SaveScope_(scope);
+  try{localStorage.setItem(RIKI_SCREEN_KEY,JSON.stringify(rikiScreenReadControls_()));}catch(ignore){}
   var run={
     controller:typeof AbortController==='function'?new AbortController():null,
     cancelled:false,
@@ -6947,7 +7161,7 @@ function rikiScreenStartScope_(scope){
     rikiScreenStatus_(String(e&&e.message||e),'err');
     rikiScreenProgress_(0);
   }).finally(function(){
-    if(RIKI_SCREEN_ACTIVE_SCAN===run){RIKI_SCREEN_ACTIVE_SCAN=null;rikiScreenSetBusy_(false);rikiScreenScheduleFreshnessBoundary_();if(RIKI_V271_DIRTY&&rikiV271ScreenVisible_())rikiV271Reapply_('freshness');}
+    if(RIKI_SCREEN_ACTIVE_SCAN===run){RIKI_SCREEN_ACTIVE_SCAN=null;rikiScreenSetBusy_(false);rikiPrefsApply94_();rikiScreenScheduleFreshnessBoundary_();if(RIKI_V271_DIRTY&&rikiV271ScreenVisible_())rikiV271Reapply_('freshness');}
   });
 }
 function rikiScreenClear_(){if(RIKI_SCREEN_BUSY)return;rikiV271CancelWorker_();RIKI_SCREEN_RESULTS=[];RIKI_V271_RAW_ROWS=[];RIKI_V271_RUN_LABEL=null;RIKI_SCREEN_LAST_POST=null;RIKI_SCREEN_LAST_PROBE=null;RIKI_V271_RESULT_POLICY='';try{localStorage.removeItem(RIKI_SCREEN_RESULTS_KEY);}catch(e){}rikiScreenRender_([]);rikiScreenRenderExcludedPanel_({excluded:[]},null);var diag=rikiScreenEl_('scr-detail'),disclosure=rikiScreenEl_('scr-v284-diag');if(diag)diag.innerHTML='';if(disclosure)disclosure.open=false;rikiScreenStatus_('Results cleared.');rikiScreenProgress_(0);}
@@ -7485,7 +7699,20 @@ function rikiV271TabChanged_(key){
 }
 rikiScreenReapplyPortfolioOverlay_=function(){rikiV271Reapply_('snapshot');};
 
-return {init:rikiScreenInit_,update:rikiScreenUpdatePmSnapshot_,cal:rikiScreenUpdateCalibrationStamp_,reapply:rikiV271Reapply_,tabChanged:rikiV271TabChanged_,policyChanged:rikiScreenTravelPolicyChangedV266_,earnings:rikiScreenErMaybeRefresh_,earningsChanged:function(){rikiScreenErStatus_();if(!RIKI_SCREEN_BUSY&&RIKI_SCREEN_RESULTS.length)rikiV271PaintResults_();},renderRegistry:rikiScreenRenderEprRegistry_,merge:rikiScreenMergeNewestPmIntoData_,pmFailure:rikiScreenPmServerFailure_,store:rikiScreenStorePmSnapshot_,nextFriday:rikiScreenNextFriday_,meta:rikiScreenMetaFetch_,busy:function(){return RIKI_SCREEN_BUSY;},stop:rikiScreenStop_,start:function(){return rikiScreenStartScope_(rikiV280Scope_());},header:rikiV280Header_};
+function hasPrefs94(){try{return !!localStorage.getItem(RIKI_SCREEN_KEY);}catch(e){return false;}}
+function readPrefs94(){
+ var ready=rikiScreenEl_('screen-content').getAttribute('data-ready')==='1';
+ var v=ready?rikiScreenReadControls_():rikiScreenLoadSettings_();
+ v.scope=ready?rikiV280Scope_():(localStorage.getItem(RIKI_SCREEN_KEY+'_scope')||'MARKET');
+ var clean={};'scope side expiryMode specificExpiry fullWeek minBid minOtm maxOtm maxBeta maxEpr minStability minMarketCapB eprMode minPrice maxPrice minVolume minOi chainBudget targetHits minDte excludeLeveraged stressSafeOnly custom excluded viewMode sortMode'.split(' ').forEach(function(k){clean[k]=v[k];});return clean;
+}
+function applyPrefs94(v){
+ try{localStorage.setItem(RIKI_SCREEN_KEY,JSON.stringify(v));localStorage.setItem(RIKI_SCREEN_KEY+'_scope',v.scope);}catch(e){}
+ if(rikiScreenEl_('screen-content').getAttribute('data-ready')==='1'){
+  rikiScreenApplySettings_(v);rikiV283ScopeUi_(v.scope);rikiV280Header_();rikiScreenErStatus_();
+ }
+}
+return {init:rikiScreenInit_,update:rikiScreenUpdatePmSnapshot_,cal:rikiScreenUpdateCalibrationStamp_,reapply:rikiV271Reapply_,tabChanged:rikiV271TabChanged_,policyChanged:rikiScreenTravelPolicyChangedV266_,earnings:rikiScreenErMaybeRefresh_,earningsChanged:function(){rikiScreenErStatus_();if(!RIKI_SCREEN_BUSY&&RIKI_SCREEN_RESULTS.length)rikiV271PaintResults_();},renderRegistry:rikiScreenRenderEprRegistry_,merge:rikiScreenMergeNewestPmIntoData_,pmFailure:rikiScreenPmServerFailure_,store:rikiScreenStorePmSnapshot_,nextFriday:rikiScreenNextFriday_,meta:rikiScreenMetaFetch_,busy:function(){return RIKI_SCREEN_BUSY;},stop:rikiScreenStop_,start:function(){return rikiScreenStartScope_(rikiV280Scope_());},header:rikiV280Header_,prefs:readPrefs94,applyPrefs:applyPrefs94,hasPrefs:hasPrefs94};
 }
 function rikiV280Session_(slot){if(slot==='a')return RIKI_V271_PRIMARY;if(slot==='b')return RIKI_V271_SECONDARY||(RIKI_V271_SECONDARY=rikiV271CreateScreen_('b'));if(slot==='c')return RIKI_V271_TERTIARY||(RIKI_V271_TERTIARY=rikiV271CreateScreen_('c'));return RIKI_V271_QUATERNARY||(RIKI_V271_QUATERNARY=rikiV271CreateScreen_('d'));}
 function rikiV280Pane_(slot){return ge(slot==='a'?'screen-content':'screen-content-'+slot);}
@@ -7515,7 +7742,10 @@ function rikiScreenInit_(){
  try{RIKI_V280_SLOTS.forEach(function(k){localStorage.removeItem('riki_income_screener_v16_results'+(k==='a'?'':'_'+k));});}catch(e){}
  RIKI_V280_SLOTS.forEach(function(k){var pane=rikiV280Pane_(k);pane.addEventListener('pointerdown',function(){rikiV280Focus_(k);},true);pane.addEventListener('focusin',function(){rikiV280Focus_(k);});});
  ge('riki-v271-screen-grid').addEventListener('wheel',function(e){if(RIKI_V280_LAYOUT!=='quad'||RIKI_V280_MAX||e.ctrlKey)return;var pane=rikiV280Pane_(RIKI_V280_ACTIVE),scale=e.deltaMode===1?16:e.deltaMode===2?pane.clientHeight:1;e.preventDefault();pane.scrollTop+=e.deltaY*scale;pane.scrollLeft+=e.deltaX*scale;},{passive:false});
- rikiV280ApplyLayout_();setInterval(function(){if(activeTab==='q'&&document.visibilityState==='visible')rikiV271EachScreen_(function(x){x.tabChanged('q');});},60000);
+ rikiV280ApplyLayout_();setInterval(function(){if(activeTab==='q'&&document.visibilityState==='visible'){
+  rikiV271EachScreen_(function(x){x.tabChanged('q');});
+  if(RIKI_V287_LAST_QUOTA&&RIKI_V287_LAST_QUOTA.dayEt&&RIKI_V287_LAST_QUOTA.dayEt!==rikiV280EtToday_().replace(/-/g,''))rikiUsageRead94_();
+ }},60000);
 }
 function rikiScreenUpdatePmSnapshot_(){rikiV271EachScreen_(function(x){x.tabChanged(activeTab);});}
 function rikiScreenUpdateCalibrationStamp_(){if(activeTab==='q')rikiV271EachScreen_(function(x){x.cal();});}
@@ -7527,9 +7757,11 @@ function rikiScreenPmServerFailure_(risk){return RIKI_V271_PRIMARY.pmFailure(ris
 function rikiScreenStorePmSnapshot_(risk,bp){return RIKI_V271_PRIMARY.store(risk,bp);}
 function rikiScreenNextFriday_(){return RIKI_V271_PRIMARY.nextFriday();}
 function rikiScreenMetaFetch_(url,params,signal){return RIKI_V271_PRIMARY.meta(url,params,signal);}
-function rikiV271ScreenTabChanged_(key){rikiV271EachScreen_(function(x){x.tabChanged(key);});}
+function rikiV271ScreenTabChanged_(key){if(key==='q')rikiScreenEnter94_();else if(RIKI_PREF94.auth){RIKI_PREF94.auth=false;ge('prefs94-google').hidden=true;}rikiV271EachScreen_(function(x){x.tabChanged(key);});}
 window.addEventListener('storage',function(e){if(e.key==='riki_pm_v4_completed_snapshot_v173'||e.key===null){RIKI_V271_PM_STORED_RAW=null;RIKI_V271_PM_BUNDLE_MEMO=null;}if(e.key===RIKI_TRAVEL_PREF||e.key===null)rikiScreenTravelPolicyChangedV266_();});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')rikiV271ScreenTabChanged_('');});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')rikiScreenEnter94_();else if(Object.keys(RIKI_PREF94.dirty).length)rikiPrefsSync94_();});
+document.addEventListener('focusout',function(){setTimeout(rikiPrefsApply94_,0);});
 ge('riki-v271-split').onclick=rikiV271ToggleSplit_;
 ge('riki-v280-single').onclick=function(){rikiV280SetLayout_('single');};
 ge('riki-v280-quad').onclick=function(){rikiV280SetLayout_('quad');};

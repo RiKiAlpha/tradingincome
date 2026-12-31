@@ -1754,7 +1754,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.95';
+var RIKI_APP_VERSION='V2.0.96';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -2178,7 +2178,10 @@ function rikiV271PaintTab_(key){
  if(!DATA)return;
  rikiV271ObserveTabPolicy_();
  if(key==='q'){rikiScreenInit_();rikiScreenUpdatePmSnapshot_();return;}
- if(RIKI_V271_TAB_REV[key]===RIKI_V271_DATA_REV)return;
+ if(RIKI_V271_TAB_REV[key]===RIKI_V271_DATA_REV){
+   if(key==='h')rikiYtdRollover96_();
+   return;
+ }
  var request=++RIKI_V271_TAB_REQUEST;
  // The old content stays visible while the new active tab paints; do not
  // rebuild a hidden pane, or repeat work if a newer render already landed.
@@ -4030,8 +4033,23 @@ function rikiV5HistoryShortDate_(iso){
 var m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return String(iso||'');
 var mons=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return mons[Number(m[2])-1]+' '+Number(m[3]);
 }
-function rikiV5RenderLegacyYtd_(host,d,summary){
-if(!host)return;var year=String(new Date().getFullYear()),y=rikiV5LegacyYtdFromBankedMonths_(d,year,summary),card=document.createElement('div');card.className='history-ytd-card';card.id='legacy-ytd-card';
+function rikiYtdRollover96_(){
+ if(activeTab!=='h'||!DATA||isChurnerMode())return;
+ var card=ge('legacy-ytd-card');
+ if(!card)return;
+ var year=rikiV270Today_().slice(0,4);
+ if(!year||card.dataset.year===year)return;
+ if(!RIKI_HF_CLIENT_V262||RIKI_HF_CLIENT_V262.error){renderHist();return;}
+ // Replace only the totals so expanded history rows stay open.
+ var fresh=document.createDocumentFragment();
+ rikiV5RenderLegacyYtd_(fresh,DATA,rikiV5LegacyBankedMonths_(DATA),year);
+ card.replaceWith(fresh);
+}
+function rikiV5RenderLegacyYtd_(host,d,summary,year){
+if(!host)return;
+year=year||rikiV270Today_().slice(0,4);
+if(!year)return;
+var y=rikiV5LegacyYtdFromBankedMonths_(d,year,summary),card=document.createElement('div');card.className='history-ytd-card';card.id='legacy-ytd-card';card.dataset.year=year;
 if(!y.weeks&&!y.hasBankedMonths){
 card.innerHTML='<div class="history-ytd-head"><div class="history-ytd-title">'+year+' YTD</div><div class="history-ytd-badge">Banked</div></div><div class="history-ytd-total dim">—</div><div class="history-ytd-meta">No closed '+year+' weeks available.</div>';host.appendChild(card);return;
 }
@@ -4909,6 +4927,7 @@ function rikiStartStaticJsonPolling_(){
 if(RIKI_STATIC_JSON_POLL_TIMER) return;
 RIKI_STATIC_JSON_POLL_TIMER = setInterval(function(){
 if(document.visibilityState !== 'visible' || !DATA || !isAuthed()) return;
+rikiYtdRollover96_();
 rikiProbeStaticJsonForChange_().then(function(changed){
 if(!changed)return false;
 return rikiRefreshStaticJsonIfNewer_('foreground-poll', false);
@@ -5125,6 +5144,7 @@ function rikiV271Wake_(reason){
  if(document.visibilityState!=='visible')return;
  if(!isAuthed()){showAuthScreen();return;}
  if(checkLock())return;
+ rikiYtdRollover96_();
  if(RIKI_V271_WAKE_TIMER||Date.now()-RIKI_V271_WAKE_LAST<1500)return;
  // Visibility and focus frequently arrive together. No blocking sync banner,
  // no synchronous re-render, and no duplicate wake request.

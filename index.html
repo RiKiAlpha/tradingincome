@@ -1754,7 +1754,7 @@ var RIKI_RELEASE_V243='RIKI_V2_0_43_HISTORY_DETAIL_COMPACT_PREMIUM_2026_10_21';
 var RIKI_RELEASE_V244='RIKI_V2_0_44_HISTORY_ORIGINAL_DETAIL_SIZING_2026_10_22';
 var RIKI_RELEASE_V245='RIKI_V2_0_45_SCREENER_SPX_EFFICIENCY_SORT_2026_10_22';
 var RIKI_RELEASE_V246='RIKI_V2_0_46_POSITION_DRIVEN_PERIOD_VISIBILITY_2026_10_23';
-var RIKI_APP_VERSION='V2.0.96';
+var RIKI_APP_VERSION='V2.0.97';
 function rikiAppVersionLabel_(){return 'RiKi '+RIKI_APP_VERSION;}
 (function(){var el=document.getElementById('riki-global-version');if(el)el.textContent=rikiAppVersionLabel_();})();
 var RIKI_RELEASE_V229='RIKI_V2_0_29_SIDE_SPX_EFFICIENCY_SORT_2026_10_07';
@@ -2282,7 +2282,7 @@ var now = new Date();
 var et = new Date(now.toLocaleString('en-US',{timeZone:'America/New_York'}));
 var day = et.getDay();
 var t = et.getHours()*60 + et.getMinutes();
-var isMarket = day>=1 && day<=5 && t>=570 && t<=960;
+var isMarket = day>=1 && day<=5 && t>=570 && t<=960 && !rikiClosedDate97_(rikiV270Today_());
 if(!isMarket) return false;
 try {
 var cached = localStorage.getItem('riki_last_fresh');
@@ -2960,7 +2960,7 @@ if(key==='s'){renderSettings(d);RIKI_V271_TAB_REV[key]=RIKI_V271_DATA_REV;return
 // whole terminal DOM on every background wake/static snapshot (especially iOS).
 // Holiday reporting decisions are server-owned; never infer a default.
 var RIKI_HF_CLIENT_V262=null,RIKI_HF_REQ_V262=0,RIKI_HF_LAST_V262=0,RIKI_HF_BUSY_V262=false;
-var RIKI_HF_KNOWN_CLIENT_V262=['2026-12-25','2027-01-01','2027-03-26','2027-06-18','2027-12-24','2028-04-14'];
+var RIKI_HF_KNOWN_CLIENT_V262=['2026-12-25','2027-01-01','2027-03-26','2027-06-18','2027-12-24','2028-04-14','2029-03-30'];
 function rikiHfClientWeekV262_(value){
  var m=String(value||'').match(/^\d{4}-\d{2}-\d{2}/);if(!m)return '';
  var d=new Date(m[0]+'T12:00:00Z');if(isNaN(d.getTime()))return '';
@@ -3438,6 +3438,11 @@ if(isHoliday)return '\uD83D\uDCC5 '+cleaned+' \u2014 expiry shifts to Thursday';
 return '\u26A0\uFE0F Earnings on '+cleaned;
 }
 var holidayMsg=warnMsg(w.holiday,true);
+if(rikiV270Today_()>='2029-10-01'){
+ var coverage=document.createElement('div');coverage.className='warn';
+ coverage.textContent='Trading calendar verified through December 2029. Update NYSE holidays before 2030.';
+ dw.appendChild(coverage);
+}
 var earningsMsg=warnMsg(w.earnings,false);
 [{msg:holidayMsg,urg:false},{msg:earningsMsg,urg:w.earningsUrgent}].forEach(function(x){
 if(!x.msg)return;
@@ -5183,7 +5188,10 @@ try{ localStorage.setItem('riki_schwab_auth_seen_at', String(e.data.at || '')); 
 // RIKI_AFTER_HOURS_PLANNING_SLEEP_V2_0_3_2026_09_29
 // Regular US equity session clock. The exchange calendar may have holidays or
 // early closes; this only relaxes freshness outside the normal weekday hours.
+var RIKI_CLOSED_DATES_97=["2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24", "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25", "2029-01-01", "2029-01-15", "2029-02-19", "2029-03-30", "2029-05-28", "2029-06-19", "2029-07-04", "2029-09-03", "2029-11-22", "2029-12-25"];
+function rikiClosedDate97_(day){return RIKI_CLOSED_DATES_97.indexOf(day)>=0;}
 function rikiRegularMarketClosed_(){
+  if(rikiClosedDate97_(rikiV270Today_()))return true;
   var parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()),v={};
   parts.forEach(function(p){v[p.type]=p.value;});
   var minute=Number(v.hour)*60+Number(v.minute);
@@ -5195,6 +5203,7 @@ function rikiNextSessionBoundaryMs_(){
   p.forEach(function(x){v[x.type]=x.value;});
   var day=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(v.weekday),minute=Number(v.hour)*60+Number(v.minute),remaining;
   if(day<0)return 3600000;
+  if(rikiClosedDate97_(rikiV270Today_()))return 3600000;
   if(day<5&&minute<570)remaining=570-minute;
   else if(day<5&&minute<960)remaining=960-minute;
   else remaining=(day<4?1:day===4?3:day===5?2:1)*1440+570-minute;
@@ -6794,7 +6803,7 @@ var RIKI_SCREEN_SIZING_V19={commission:0.35,maxTickerPct:25};
 function rikiV271EachScreen_(fn){[RIKI_V271_PRIMARY,RIKI_V271_SECONDARY,RIKI_V271_TERTIARY,RIKI_V271_QUATERNARY].forEach(function(x){if(x)fn(x);});}
 function rikiV280EtToday_(now){var p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now||new Date()),v={};p.forEach(function(x){v[x.type]=x.value;});return v.year+'-'+v.month+'-'+v.day;}
 function rikiV280Shift_(iso,days){var d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);}
-function rikiV280ActualFriday_(friday,weeks){var entry=(weeks||{})[friday];if(entry&&/^\d{4}-\d{2}-\d{2}$/.test(entry.actual||'')&&entry.actual<=friday&&entry.actual>=rikiV280Shift_(friday,-4))return entry.actual;var holidays=typeof RIKI_HF_KNOWN_CLIENT_V262!=='undefined'?RIKI_HF_KNOWN_CLIENT_V262:['2026-12-25','2027-01-01','2027-03-26','2027-06-18','2027-12-24','2028-04-14'];return holidays.indexOf(friday)>=0?rikiV280Shift_(friday,-1):friday;}
+function rikiV280ActualFriday_(friday,weeks){var entry=(weeks||{})[friday];if(entry&&/^\d{4}-\d{2}-\d{2}$/.test(entry.actual||'')&&entry.actual<=friday&&entry.actual>=rikiV280Shift_(friday,-4))return entry.actual;var holidays=typeof RIKI_HF_KNOWN_CLIENT_V262!=='undefined'?RIKI_HF_KNOWN_CLIENT_V262:['2026-12-25','2027-01-01','2027-03-26','2027-06-18','2027-12-24','2028-04-14','2029-03-30'];return holidays.indexOf(friday)>=0?rikiV280Shift_(friday,-1):friday;}
 function rikiV280WeeklyExpiry_(now,next,weeks){var today=rikiV280EtToday_(now),d=new Date(today+'T12:00:00Z'),fri=rikiV280Shift_(today,(5-d.getUTCDay()+7)%7);if(rikiV280ActualFriday_(fri,weeks)<today)fri=rikiV280Shift_(fri,7);return rikiV280ActualFriday_(rikiV280Shift_(fri,next?7:0),weeks);}
 function rikiV280IsVisible_(slot){if(!RIKI_V280_APPLIED)return slot==='a'||slot==='b'&&RIKI_V271_SPLIT;if(RIKI_V280_MAX)return slot===RIKI_V280_MAX;return RIKI_V280_LAYOUT==='quad'||slot==='a'||RIKI_V280_LAYOUT==='dual'&&slot==='b';}
 
@@ -7836,8 +7845,8 @@ function rikiV271WorkerSource_(){
  var funcs=[rikiV280EtToday_,rikiScreenN_,rikiScreenClamp_,rikiScreenDte_,rikiScreenPmApi_,rikiScreenPnrSingleFast_,rikiScreenV19OldMetrics_,
  rikiScreenV19Prepare_,rikiScreenSideUnits_,rikiScreenHeadUse_,rikiScreenPnrHeadUse_,rikiScreenDirectionalMax_,rikiScreenDirectionalMin_,rikiScreenLargestHeadUse_,rikiScreenV19Eval_,
  rikiScreenPnrCapacityFastV227_,rikiScreenPnrComparableV227_,rikiScreenSpxComparableV228_,rikiScreenV280OneContract_,rikiScreenV19Size_,
- rikiPmConsNumV220_,rikiPmConsAccountAliasV221_,rikiPmConsPositionAliasV221_,rikiPmConsCreditV221_,rikiPmConsEtPartsV220_,rikiPmConsYmdV220_,rikiPmConsActiveWindowV220_,rikiPmConsInWindowV220_,rikiPmConsLegV220_,positionAccount_,positionType_,positionExpiryCredit_,rikiRegularMarketClosed_,rikiV271WorkerCompute_];
- return "'use strict';var window={DATA:{}};var RIKI_SCREEN_SIZING_V19={},RIKI_PM_SETTINGS_LOCAL=null;\n"+api.workerSource()+'\n'+funcs.map(function(f){return f.toString();}).join('\n')+
+ rikiPmConsNumV220_,rikiPmConsAccountAliasV221_,rikiPmConsPositionAliasV221_,rikiPmConsCreditV221_,rikiPmConsEtPartsV220_,rikiPmConsYmdV220_,rikiPmConsActiveWindowV220_,rikiPmConsInWindowV220_,rikiPmConsLegV220_,positionAccount_,positionType_,positionExpiryCredit_,rikiV270Today_,rikiClosedDate97_,rikiRegularMarketClosed_,rikiV271WorkerCompute_];
+ return "'use strict';var window={DATA:{}};var RIKI_CLOSED_DATES_97="+JSON.stringify(RIKI_CLOSED_DATES_97)+";var RIKI_SCREEN_SIZING_V19={},RIKI_PM_SETTINGS_LOCAL=null;\n"+api.workerSource()+'\n'+funcs.map(function(f){return f.toString();}).join('\n')+
  "\nwindow.RIKI_PM_V4_API={guard:r4Guard,findRow:r4FindRow,stressPnl:r4StressPnl,pnr:r4Pnr,groupPnl:r4GroupPnl,buffer:r4Buffer};self.onmessage=function(e){try{self.postMessage({ok:true,byAccount:rikiV271WorkerCompute_(e.data)});}catch(err){self.postMessage({ok:false,error:String(err&&err.message||err)});}};";
 }
 function rikiV271Policy_(rows){
